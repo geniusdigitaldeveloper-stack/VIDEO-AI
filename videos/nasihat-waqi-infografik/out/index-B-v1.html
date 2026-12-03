@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ms" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <!-- PREVIEW B: 100% infografik (vektor rata, ikon, carta). Tiada gambar foto.
+         Hook -> 1 scene isi (Syair baris 3). Lagu bermula di 2.5s fail (intro senyap dipotong). -->
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Playfair Display"; font-weight: 800; src: url("assets/fonts/playfair-display-latin-800-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Cinzel"; font-weight: 600; src: url("assets/fonts/cinzel-latin-600-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Amiri"; font-weight: 400; src: url("assets/fonts/amiri-arabic-400-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Cormorant Garamond"; font-weight: 500; font-style: italic; src: url("assets/fonts/cormorant-garamond-latin-500-italic.woff2") format("woff2"); }
+      @font-face { font-family: "Cormorant Garamond"; font-weight: 700; font-style: italic; src: url("assets/fonts/cormorant-garamond-latin-700-italic.woff2") format("woff2"); }
+      @font-face { font-family: "Plus Jakarta Sans"; font-weight: 700; src: url("assets/fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Plus Jakarta Sans"; font-weight: 800; src: url("assets/fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2"); }
+
+      :root {
+        --bg: #0f1b36;
+        --card: #16264a;
+        --card-line: rgba(247, 238, 219, 0.12);
+        --gold: #f2b544;
+        --gold-deep: #c98b2b;
+        --cream: #f7eedb;
+        --muted: #9fb0cf;
+        --coral: #e86a5b;
+        --hook: "Playfair Display", serif;
+        --title: "Cinzel", serif;
+        --arab: "Amiri", serif;
+        --meaning: "Cormorant Garamond", serif;
+        --body: "Plus Jakarta Sans", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--bg);
+        -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; color: var(--cream); }
+      .clip { position: absolute; inset: 0; }
+      #bg { z-index: 0; } #deco { z-index: 1; } #wipe { z-index: 20; }
+      #s-hook, #s-isi { z-index: 10; }
+
+      /* ---------- latar rata: grid titik + bentuk geometri ---------- */
+      #bg {
+        background-color: var(--bg);
+        background-image: radial-gradient(rgba(247, 238, 219, 0.09) 1.6px, transparent 1.8px);
+        background-size: 36px 36px; background-position: 0 0;
+      }
+      #deco .ring { position: absolute; border-radius: 50%; border: 2px solid rgba(242, 181, 68, 0.12); }
+      #ring1 { left: -260px; top: 1350px; width: 760px; height: 760px; }
+      #ring2 { left: 760px; top: -160px; width: 520px; height: 520px; }
+      #deco .blob { position: absolute; border-radius: 50%; }
+      #blob1 { left: 640px; top: 1460px; width: 560px; height: 560px; background: rgba(242, 181, 68, 0.05); }
+      #blob2 { left: -180px; top: 120px; width: 420px; height: 420px; background: rgba(159, 176, 207, 0.05); }
+      #star-big { position: absolute; left: 860px; top: 1500px; width: 200px; height: 200px; opacity: 0.12; }
+
+      #wipe { background: var(--gold); }
+
+      .mask { display: block; overflow: hidden; padding: 0.06em 0.12em 0.14em; margin: -0.06em -0.12em -0.14em; }
+      .mask > span { display: block; will-change: transform; }
+
+      /* ---------- HOOK ---------- */
+      #s-hook { left: 120px; right: auto; width: 720px; top: 300px; bottom: auto; height: 948px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+      #tag { display: inline-flex; align-items: center; gap: 12px; padding: 10px 22px; border-radius: 999px; background: rgba(242, 181, 68, 0.14);
+        font-family: var(--body); font-weight: 800; font-size: 26px; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 34px; }
+      #tag svg { width: 28px; height: 28px; }
+      #s-hook .line { font-family: var(--hook); font-weight: 800; line-height: 1.04; letter-spacing: -0.01em; }
+      #h1 { font-size: 100px; color: var(--gold); }
+      #h2 { font-size: 66px; color: var(--muted); margin-top: 12px; }
+      #h3 { font-size: 108px; color: var(--cream); margin-top: 30px; }
+      .q { color: var(--gold); }
+      #meter { margin-top: 56px; width: 600px; padding: 26px 30px 30px; border-radius: 30px; background: var(--card); border: 2px solid var(--card-line); text-align: left; }
+      #meter .row { display: flex; align-items: center; justify-content: space-between; }
+      #meter .lab { display: flex; align-items: center; gap: 14px; font-family: var(--body); font-weight: 800; font-size: 30px; letter-spacing: 0.14em; color: var(--cream); }
+      #meter .lab svg { width: 40px; height: 40px; }
+      #meter .bad { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background: rgba(232, 106, 91, 0.16);
+        font-family: var(--body); font-weight: 800; font-size: 24px; letter-spacing: 0.12em; color: var(--coral); }
+      #meter .bad svg { width: 22px; height: 22px; }
+      #track { margin-top: 22px; height: 26px; border-radius: 999px; background: rgba(247, 238, 219, 0.1); overflow: hidden; }
+      #fill { height: 100%; width: 100%; border-radius: 999px; background: var(--gold); transform-origin: 0 50%; }
+
+      /* ---------- ISI ---------- */
+      #s-isi { left: 120px; right: auto; width: 720px; top: 288px; bottom: auto; height: 960px;
+        display: flex; flex-direction: column; align-items: center; text-align: center; }
+      #pill { display: inline-flex; align-items: center; gap: 14px; padding: 12px 26px; border-radius: 999px;
+        font-family: var(--body); font-weight: 700; font-size: 28px; letter-spacing: 0.18em; color: var(--gold);
+        background: rgba(242, 181, 68, 0.12); border: 2px solid rgba(242, 181, 68, 0.4); }
+      #pill .num { font-variant-numeric: tabular-nums; color: var(--cream); }
+      #title { margin-top: 20px; font-family: var(--title); font-weight: 600; font-size: 74px; letter-spacing: 0.04em; line-height: 1.1; color: var(--gold); white-space: nowrap; }
+      #illus { margin-top: 22px; width: 640px; height: 320px; border-radius: 36px; background: var(--card); border: 2px solid var(--card-line); overflow: hidden; position: relative; }
+      #illus svg { position: absolute; inset: 0; width: 640px; height: 320px; }
+      #arab { direction: rtl; margin-top: 18px; font-family: var(--arab); font-weight: 400; font-size: 80px; line-height: 1.6; color: var(--cream); white-space: nowrap; }
+      #arab .w { display: inline-block; margin: 0 0.14em; }
+      #arab .nur { color: var(--gold); }
+      #meaning { font-family: var(--meaning); font-style: italic; font-weight: 500; font-size: 50px; line-height: 1.16; color: var(--cream); max-width: 600px; }
+      #meaning .ml { display: block; }
+      #meaning .kw { font-weight: 700; color: var(--gold); display: inline-block; }
+      #diagram { margin-top: 28px; display: flex; align-items: center; gap: 14px; }
+      .chip { display: inline-flex; align-items: center; gap: 12px; padding: 14px 22px; border-radius: 20px;
+        font-family: var(--body); font-weight: 800; font-size: 28px; letter-spacing: 0.08em; background: var(--card); border: 2px solid var(--card-line); color: var(--cream); }
+      .chip svg { width: 34px; height: 34px; }
+      #chip-cahaya { background: var(--gold); border-color: var(--gold); color: #1a1406; }
+      #arrow { width: 96px; height: 30px; overflow: visible; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="12.5" data-width="1080" data-height="1920" data-fps="60">
+
+      <div id="bg" class="clip" data-start="0" data-duration="12.5" data-track-index="0"></div>
+      <div id="deco" class="clip" data-start="0" data-duration="12.5" data-track-index="1">
+        <div class="blob" id="blob1"></div><div class="blob" id="blob2"></div>
+        <div class="ring" id="ring1"></div><div class="ring" id="ring2"></div>
+        <svg id="star-big" viewBox="0 0 100 100"><g fill="none" stroke="#f2b544" stroke-width="3"><rect x="20" y="20" width="60" height="60" /><rect x="20" y="20" width="60" height="60" transform="rotate(45 50 50)" /><circle cx="50" cy="50" r="12" /></g></svg>
+      </div>
+
+      <!-- ===== HOOK ===== -->
+      <div id="s-hook" class="clip" data-start="0" data-duration="3.2" data-track-index="2">
+        <div id="tag">
+          <svg viewBox="0 0 28 28" fill="none" stroke="#f2b544" stroke-width="2.6" stroke-linejoin="round"><path d="M14 5 C10 3 5 3 2 4 V22 C5 21 10 21 14 23 C18 21 23 21 26 22 V4 C23 3 18 3 14 5 Z" /><path d="M14 5 V23" /></svg>
+          NASIHAT IMAM WAQI’
+        </div>
+        <div class="line mask" id="h1"><span>Imam Syafi’e</span></div>
+        <div class="line mask" id="h2"><span>pernah mengadu:</span></div>
+        <div class="line mask" id="h3"><span><span class="q">“</span>Hafalanku buruk.<span class="q">”</span></span></div>
+        <div id="meter">
+          <div class="row">
+            <div class="lab">
+              <svg viewBox="0 0 40 40" fill="none" stroke="#f7eedb" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 34 V28 C9 26 6 21 6 16 C6 9 12 4 19 4 C26 4 32 9 32 16 L35 22 L31 23 V28 C31 30 29 31 27 31 H23 V34" /><path d="M15 14 C15 11 18 10 20 11 C22 9 26 11 25 14 C27 15 27 19 24 19 H17 C14 19 13 16 15 14 Z" /></svg>
+              HAFALAN
+            </div>
+            <div class="bad" id="bad">
+              <svg viewBox="0 0 22 22" fill="none" stroke="#e86a5b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3 V18 M5 12 L11 18 L17 12" /></svg>
+              BURUK
+            </div>
+          </div>
+          <div id="track"><div id="fill"></div></div>
+        </div>
+      </div>
+
+      <!-- ===== ISI: Syair baris 3 ===== -->
+      <div id="s-isi" class="clip" data-start="3.0" data-duration="9.5" data-track-index="3">
+        <div id="pill"><span>SYAIR · BARIS</span><span class="num" id="pill-num">3 / 4</span></div>
+        <div id="title" class="mask"><span>Ilmu Itu Cahaya</span></div>
+
+        <div id="illus">
+          <svg viewBox="0 0 640 320">
+            <g id="sun">
+              <circle cx="320" cy="150" r="96" fill="#f2b544" opacity="0.1" />
+              <circle cx="320" cy="150" r="60" fill="#f2b544" opacity="0.16" />
+            </g>
+            <g id="beams" style="transform-origin: 320px 205px">
+              <path d="M320 205 L180 -20 L215 -30 Z" fill="#f2b544" opacity="0.18" />
+              <path d="M320 205 L250 -40 L280 -42 Z" fill="#f2b544" opacity="0.24" />
+              <path d="M320 205 L305 -45 L335 -45 Z" fill="#f2b544" opacity="0.3" />
+              <path d="M320 205 L360 -42 L390 -40 Z" fill="#f2b544" opacity="0.24" />
+              <path d="M320 205 L425 -30 L460 -20 Z" fill="#f2b544" opacity="0.18" />
+              <path d="M320 205 L80 30 L100 5 Z" fill="#f2b544" opacity="0.12" />
+              <path d="M320 205 L560 30 L540 5 Z" fill="#f2b544" opacity="0.12" />
+            </g>
+            <g id="sparkles" fill="#f7eedb">
+              <path class="sp" d="M150 90 l5 13 l13 5 l-13 5 l-5 13 l-5 -13 l-13 -5 l13 -5 Z" />
+              <path class="sp" d="M500 70 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4 Z" />
+              <path class="sp" d="M470 170 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3 Z" />
+              <path class="sp" d="M190 175 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3 Z" />
+            </g>
+            <g id="book">
+              <path d="M100 262 C190 244 270 250 320 276 C370 250 450 244 540 262 L540 278 C450 262 370 268 320 292 C270 268 190 262 100 278 Z" fill="#c98b2b" />
+              <path d="M320 262 C270 238 200 232 122 246 L140 160 C210 148 275 156 320 182 Z" fill="#f7eedb" />
+              <path d="M320 262 C370 238 440 232 518 246 L500 160 C430 148 365 156 320 182 Z" fill="#efe3c8" />
+              <path d="M320 182 V262" stroke="#c98b2b" stroke-width="3" />
+              <g stroke="#c9b48f" stroke-width="4" stroke-linecap="round">
+                <path d="M160 180 C200 174 250 176 300 192" /><path d="M156 198 C198 192 250 194 300 210" /><path d="M152 216 C196 210 250 212 300 228" /><path d="M148 234 C194 228 250 230 300 246" />
+                <path d="M340 192 C390 176 440 174 480 180" /><path d="M340 210 C390 194 442 192 484 198" /><path d="M340 228 C390 212 444 210 488 216" /><path d="M340 246 C390 230 446 228 492 234" />
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <div id="arab" lang="ar">
+          <span class="w">وَأَخْبَرَنِي</span><span class="w">بِأَنَّ</span><span class="w">الْعِلْمَ</span><span class="w nur">نُورٌ</span>
+        </div>
+        <div id="meaning">
+          <span class="ml">Beliau memberitahuku</span>
+          <span class="ml">sesungguhnya ilmu itu</span>
+          <span class="ml">adalah <span class="kw">cahaya</span></span>
+        </div>
+        <div id="diagram">
+          <div class="chip" id="chip-ilmu">
+            <svg viewBox="0 0 48 48" fill="none" stroke="#f7eedb" stroke-width="3" stroke-linejoin="round"><path d="M24 12 C18 8 10 8 5 10 V38 C10 36 18 36 24 40 C30 36 38 36 43 38 V10 C38 8 30 8 24 12 Z" /><path d="M24 12 V40" /></svg>
+            ILMU
+          </div>
+          <svg id="arrow" viewBox="0 0 96 30">
+            <path id="arrow-line" d="M4 15 H84" stroke="#f2b544" stroke-width="4" stroke-linecap="round" fill="none" />
+            <path id="arrow-head" d="M74 6 L88 15 L74 24" stroke="#f2b544" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+          </svg>
+          <div class="chip" id="chip-cahaya">
+            <svg viewBox="0 0 48 48" fill="none" stroke="#1a1406" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="24" r="8" fill="#1a1406" fill-opacity="0.15" /><path d="M24 4 V10 M24 38 V44 M4 24 H10 M38 24 H44 M10 10 L14 14 M34 34 L38 38 M38 10 L34 14 M14 34 L10 38" /></svg>
+            CAHAYA
+          </div>
+        </div>
+      </div>
+
+      <div id="wipe" class="clip" data-start="2.7" data-duration="1.0" data-track-index="4"></div>
+
+      <!-- ===== Audio ===== -->
+      <audio id="song" src="assets/audio/nasihat-waqi-hijjaz.m4a" data-start="0" data-duration="12.5" data-media-start="2.5" data-volume="1" data-fade-in="0.15" data-fade-out="2.0" data-track-index="10"></audio>
+      <audio id="sfx1" src="assets/sfx/whoosh.wav" data-start="0.02" data-duration="0.55" data-volume="0.14" data-track-index="11"></audio>
+      <audio id="sfx2" src="assets/sfx/soft-pop.wav" data-start="1.25" data-duration="0.16" data-volume="0.2" data-track-index="12"></audio>
+      <audio id="sfx3" src="assets/sfx/whoosh.wav" data-start="2.78" data-duration="0.55" data-volume="0.2" data-track-index="11"></audio>
+      <audio id="sfx4" src="assets/sfx/tick.wav" data-start="3.79" data-duration="0.05" data-volume="0.16" data-track-index="13"></audio>
+      <audio id="sfx5" src="assets/sfx/soft-pop.wav" data-start="4.86" data-duration="0.16" data-volume="0.22" data-track-index="12"></audio>
+      <audio id="sfx6" src="assets/sfx/soft-pop.wav" data-start="6.38" data-duration="0.16" data-volume="0.18" data-track-index="12"></audio>
+      <audio id="sfx7" src="assets/sfx/soft-pop.wav" data-start="8.55" data-duration="0.16" data-volume="0.15" data-track-index="12"></audio>
+    </div>
+
+    <script>
+      const ios = "expo.out";
+      const spring = "back.out(1.3)";
+      const tl = gsap.timeline({ paused: true });
+
+      // latar: gerakan sangat perlahan (grid & cincin)
+      tl.fromTo("#bg", { backgroundPosition: "0px 0px" }, { backgroundPosition: "-36px 36px", duration: 12.5, ease: "none" }, 0);
+      tl.fromTo("#ring1", { rotation: 0, scale: 1 }, { rotation: 20, scale: 1.05, duration: 12.5, ease: "none" }, 0);
+      tl.fromTo("#ring2", { scale: 1 }, { scale: 1.08, duration: 12.5, ease: "none" }, 0);
+      tl.fromTo("#star-big", { rotation: 0 }, { rotation: 45, duration: 12.5, ease: "none" }, 0);
+
+      // ---------- HOOK ----------
+      gsap.set(["#h1 > span", "#h2 > span", "#h3 > span"], { yPercent: 110 });
+      tl.fromTo("#tag", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.6, ease: ios }, 0.0);
+      tl.to("#h1 > span", { yPercent: 0, duration: 0.9, ease: ios }, 0.1);
+      tl.to("#h2 > span", { yPercent: 0, duration: 0.9, ease: ios }, 0.42);
+      tl.to("#h3 > span", { yPercent: 0, duration: 0.95, ease: ios }, 1.08);
+      // carta hafalan: bar menyusut, bertukar warna
+      tl.fromTo("#meter", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: ios }, 1.2);
+      tl.fromTo("#fill", { scaleX: 1, backgroundColor: "#f2b544" }, { scaleX: 0.2, backgroundColor: "#e86a5b", duration: 1.0, ease: "power3.inOut" }, 1.55);
+      tl.fromTo("#bad", { opacity: 0, x: 20 }, { opacity: 1, x: 0, duration: 0.6, ease: spring }, 2.1);
+
+      // peralihan: panel emas sapu dari kanan ke kiri
+      gsap.set("#wipe", { x: 1080 });
+      tl.to("#wipe", { x: 0, duration: 0.32, ease: "power3.in" }, 2.78);
+      tl.set("#s-hook", { opacity: 0 }, 3.1);
+      tl.to("#wipe", { x: -1080, duration: 0.45, ease: "power3.out" }, 3.12);
+
+      // ---------- ISI ----------
+      gsap.set("#title > span", { yPercent: 110 });
+      tl.fromTo("#pill", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, ease: ios }, 3.2);
+      tl.to("#title > span", { yPercent: 0, duration: 1.0, ease: ios }, 3.3);
+      tl.fromTo("#pill-num", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: ios }, 3.79);
+
+      tl.fromTo("#illus", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.9, ease: ios }, 3.5);
+      tl.fromTo("#book", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: ios }, 3.75);
+      tl.fromTo("#beams", { opacity: 0, scale: 0.6 }, { opacity: 0.55, scale: 0.9, duration: 0.8, ease: ios }, 4.1);
+      tl.fromTo("#sun", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: ios }, 4.1);
+      // نُورٌ: sinar mekar
+      tl.to("#beams", { opacity: 1, scale: 1.08, duration: 0.9, ease: spring }, 4.86);
+      tl.to("#beams", { rotation: 4, duration: 3.2, yoyo: true, repeat: 1, ease: "sine.inOut" }, 5.8);
+      gsap.utils.toArray("#sparkles .sp").forEach((p, i) => {
+        tl.fromTo(p, { opacity: 0, scale: 0, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.5, ease: spring }, 4.95 + i * 0.12);
+        tl.to(p, { opacity: 0.35, scale: 0.7, duration: 0.8, yoyo: true, repeat: 5, ease: "sine.inOut" }, 5.6 + i * 0.2);
+      });
+
+      gsap.utils.toArray("#arab .w").forEach((w, i) => {
+        tl.fromTo(w, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8, ease: ios }, 4.19 + i * 0.22);
+      });
+      tl.fromTo("#arab .nur", { scale: 0.85 }, { scale: 1, duration: 0.8, ease: spring }, 4.86);
+      tl.fromTo("#meaning .ml", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.9, ease: ios, stagger: 0.28 }, 5.45);
+      tl.fromTo("#meaning .kw", { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.85, ease: spring }, 6.38);
+
+      gsap.set("#arrow-line", { strokeDasharray: 82, strokeDashoffset: 82 });
+      gsap.set("#arrow-head", { strokeDasharray: 40, strokeDashoffset: 40 });
+      tl.fromTo("#chip-ilmu", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.8, ease: ios }, 7.69);
+      tl.to("#arrow-line", { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut" }, 7.95);
+      tl.to("#arrow-head", { strokeDashoffset: 0, duration: 0.3, ease: "power2.out" }, 8.4);
+      tl.fromTo("#chip-cahaya", { opacity: 0, x: 30, scale: 0.9 }, { opacity: 1, x: 0, scale: 1, duration: 0.85, ease: spring }, 8.55);
+
+      tl.to("#s-isi", { opacity: 0, duration: 1.0, ease: "power2.inOut" }, 11.3);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
