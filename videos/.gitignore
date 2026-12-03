@@ -9,3 +9,5 @@ node_modules/
 # CC BY-SA assets no longer used (v2 only)
 **/assets/img/quran-open.png
 **/assets/img/smoke-gold.png
+**/out/work-*/
+**/out/.*.hf-transaction-*/
