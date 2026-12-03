@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ms" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <!-- PREVIEW v2: hook (malam + bulan + siluet berdoa) + 1 scene isi (Syair baris 3, Al-Quran sebenar bercahaya).
+         Lagu bermula di 2.5s fail (intro senyap dipotong). Sumber imej: assets/SOURCES.md -->
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Playfair Display"; font-weight: 800; src: url("assets/fonts/playfair-display-latin-800-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Cinzel"; font-weight: 600; src: url("assets/fonts/cinzel-latin-600-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Cinzel Decorative"; font-weight: 700; src: url("assets/fonts/cinzel-decorative-latin-700-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Amiri"; font-weight: 400; src: url("assets/fonts/amiri-arabic-400-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Amiri"; font-weight: 700; src: url("assets/fonts/amiri-arabic-700-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Cormorant Garamond"; font-weight: 500; font-style: italic; src: url("assets/fonts/cormorant-garamond-latin-500-italic.woff2") format("woff2"); }
+      @font-face { font-family: "Cormorant Garamond"; font-weight: 700; font-style: italic; src: url("assets/fonts/cormorant-garamond-latin-700-italic.woff2") format("woff2"); }
+      @font-face { font-family: "Plus Jakarta Sans"; font-weight: 500; src: url("assets/fonts/plus-jakarta-sans-latin-500-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Plus Jakarta Sans"; font-weight: 700; src: url("assets/fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Plus Jakarta Sans"; font-weight: 800; src: url("assets/fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2"); }
+
+      :root {
+        --night: #0b1426;
+        --night-deep: #050a14;
+        --gold: #e8b04b;
+        --gold-soft: #f3cf86;
+        --parchment: #f5ebd7;
+        --moon: #cfe0ff;
+        --hook: "Playfair Display", serif;
+        --title: "Cinzel", serif;
+        --arab: "Amiri", serif;
+        --meaning: "Cormorant Garamond", serif;
+        --body: "Plus Jakarta Sans", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 1080px; height: 1920px; overflow: hidden; background: var(--night-deep);
+        -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision;
+      }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; color: var(--parchment); }
+      .clip { position: absolute; inset: 0; }
+      #bg { z-index: 0; } #pattern { z-index: 1; } #rays { z-index: 2; } #bloom { z-index: 3; } #particles { z-index: 4; }
+      #night { z-index: 6; } #vignette { z-index: 8; pointer-events: none; } #flash { z-index: 9; pointer-events: none; }
+      #s-hook, #s-isi { z-index: 10; }
+
+      /* ---------- background (scene isi) ---------- */
+      #bg { background: radial-gradient(120% 80% at 45% 32%, #1a2340 0%, #0d1428 45%, var(--night-deep) 100%); }
+      #pattern { inset: -200px; opacity: 0.06; }
+      #rays {
+        left: -620px; top: -482px; right: auto; bottom: auto; width: 2200px; height: 2200px;
+        background: repeating-conic-gradient(from 0deg, rgba(255, 222, 160, 0.2) 0deg 3deg, transparent 3deg 11deg);
+        -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,0.55) 22%, transparent 52%);
+        mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,0.55) 22%, transparent 52%);
+        opacity: 0;
+      }
+      #bloom {
+        left: -170px; top: -32px; right: auto; bottom: auto; width: 1300px; height: 1300px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 226, 160, 0.6) 0%, rgba(232, 176, 75, 0.24) 26%, rgba(232, 176, 75, 0) 60%);
+        opacity: 0;
+      }
+      #particles .p { position: absolute; border-radius: 50%; background: var(--gold-soft); box-shadow: 0 0 12px 2px rgba(243, 207, 134, 0.6); }
+      #vignette { background: radial-gradient(130% 95% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.72) 100%); }
+      #flash { background: radial-gradient(circle at 50% 30%, #fff6dd 0%, #f3cf86 35%, rgba(232,176,75,0) 75%); opacity: 0; }
+
+      /* ---------- HOOK: malam, bulan, siluet ---------- */
+      #night { background: linear-gradient(180deg, #0a1734 0%, #07112a 45%, #040a18 100%); overflow: hidden; }
+      #stars .s { position: absolute; border-radius: 50%; background: #dfe8ff; }
+      #moon { position: absolute; left: 290px; top: 165px; width: 500px; height: 500px;
+        filter: drop-shadow(0 0 60px rgba(170, 200, 255, 0.55)) drop-shadow(0 0 140px rgba(120, 160, 255, 0.35)) brightness(1.08) contrast(1.05);
+      }
+      #moon-tint { position: absolute; left: 290px; top: 165px; width: 500px; height: 500px; border-radius: 50%;
+        background: radial-gradient(circle at 40% 35%, rgba(160, 190, 255, 0) 30%, rgba(80, 120, 230, 0.35) 100%); mix-blend-mode: multiply; }
+      #flare { position: absolute; left: 0; top: 296px; width: 1080px; height: 8px; border-radius: 50%;
+        background: linear-gradient(90deg, transparent 0%, rgba(150, 190, 255, 0.0) 15%, rgba(200, 225, 255, 0.85) 42%, rgba(150, 190, 255, 0.0) 70%, transparent 100%);
+        filter: blur(2px); mix-blend-mode: screen; }
+      #flare-core { position: absolute; left: 338px; top: 282px; width: 36px; height: 36px; border-radius: 50%;
+        background: radial-gradient(circle, #ffffff 0%, rgba(190, 215, 255, 0.8) 30%, rgba(120, 160, 255, 0) 70%); mix-blend-mode: screen; }
+      .orb { position: absolute; border-radius: 50%; mix-blend-mode: screen; }
+      #orb1 { left: 640px; top: 1010px; width: 46px; height: 46px; background: radial-gradient(circle, rgba(200, 160, 255, 0.55), rgba(200, 160, 255, 0) 70%); }
+      #orb2 { left: 700px; top: 1090px; width: 22px; height: 22px; background: radial-gradient(circle, rgba(255, 140, 220, 0.6), rgba(255, 140, 220, 0) 70%); }
+      #orb3 { left: 560px; top: 900px; width: 70px; height: 70px; background: radial-gradient(circle, rgba(140, 200, 255, 0.35), rgba(140, 200, 255, 0) 70%); }
+      #arch, #figure, #floor { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      #figure-wrap { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+
+      .mask { display: block; overflow: hidden; padding: 0.06em 0.12em 0.14em; margin: -0.06em -0.12em -0.14em; }
+      .mask > span { display: block; will-change: transform; }
+
+      #s-hook { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; left: 120px; right: auto; width: 720px; top: 700px; bottom: auto; height: 548px; }
+      #s-hook .line { font-family: var(--hook); font-weight: 800; line-height: 1.04; letter-spacing: -0.01em; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.75); }
+      #h1 { font-size: 104px; color: var(--gold); text-shadow: 0 0 40px rgba(232, 176, 75, 0.35), 0 6px 30px rgba(0,0,0,0.8); }
+      #h2 { font-size: 70px; color: rgba(245, 235, 215, 0.86); margin-top: 14px; }
+      #h3 { font-size: 112px; color: var(--parchment); margin-top: 34px; }
+      #h4 { font-size: 112px; color: var(--parchment); position: relative; }
+      #h4 .q { color: var(--gold); }
+      #h-underline { display: block; width: 360px; height: 34px; margin: 4px auto 0; overflow: visible; }
+
+      /* ---------- ISI: Syair baris 3 ---------- */
+      #s-isi { display: flex; flex-direction: column; align-items: center; text-align: center; left: 120px; right: auto; width: 720px; top: 296px; bottom: auto; height: 952px; }
+      #pill {
+        display: inline-flex; align-items: center; gap: 14px; padding: 12px 26px; border-radius: 999px;
+        font-family: var(--body); font-weight: 700; font-size: 28px; letter-spacing: 0.18em; color: var(--gold-soft);
+        background: rgba(232, 176, 75, 0.1); border: 1.5px solid rgba(232, 176, 75, 0.45);
+      }
+      #pill .num { font-variant-numeric: tabular-nums; color: var(--parchment); }
+      #title { margin-top: 22px; font-family: var(--title); font-weight: 600; font-size: 74px; letter-spacing: 0.04em; line-height: 1.1; white-space: nowrap;
+        background: linear-gradient(180deg, #fff1cf 0%, var(--gold) 70%, #b9832e 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      #book-wrap { position: relative; width: 640px; height: 295px; margin-top: 18px; perspective: 1400px; }
+      #book { position: absolute; left: 0; top: 0; width: 640px; height: 295px; transform-origin: 50% 80%;
+        filter: drop-shadow(0 26px 30px rgba(0, 0, 0, 0.65)) sepia(0.12) saturate(1.05); }
+      #book-glow { position: absolute; left: 170px; top: 20px; width: 300px; height: 230px; border-radius: 50%;
+        background: radial-gradient(ellipse at 50% 55%, rgba(255, 244, 210, 0.95) 0%, rgba(255, 214, 140, 0.55) 30%, rgba(255, 200, 120, 0) 70%);
+        mix-blend-mode: screen; opacity: 0; }
+      #sparks { position: absolute; left: 320px; top: 120px; width: 0; height: 0; }
+      #sparks .k { position: absolute; left: 0; top: 0; border-radius: 50%; background: #ffe3a0; box-shadow: 0 0 8px 2px rgba(255, 200, 110, 0.85); opacity: 0; }
+      .smoke { position: absolute; width: 1000px; height: 562px; mix-blend-mode: screen; opacity: 0; pointer-events: none; }
+      #smoke1 { left: -160px; top: -420px; }
+      #smoke2 { left: -200px; top: -380px; }
+      #arab { direction: rtl; margin-top: 4px; font-family: var(--arab); font-weight: 400; font-size: 80px; line-height: 1.7; color: var(--parchment); white-space: nowrap;
+        text-shadow: 0 4px 24px rgba(0, 0, 0, 0.7); }
+      #arab .w { display: inline-block; margin: 0 0.14em; }
+      #arab .nur { color: var(--gold); text-shadow: 0 0 30px rgba(232, 176, 75, 0.8); }
+      #meaning { margin-top: 0; font-family: var(--meaning); font-style: italic; font-weight: 500; font-size: 56px; line-height: 1.2; color: rgba(245, 235, 215, 0.94); max-width: 600px;
+        text-shadow: 0 4px 22px rgba(0, 0, 0, 0.7); }
+      #meaning .ml { display: block; }
+      #meaning .kw { font-weight: 700; color: var(--gold); display: inline-block; text-shadow: 0 0 26px rgba(232, 176, 75, 0.55); }
+      #diagram { margin-top: 30px; display: flex; align-items: center; gap: 14px; }
+      .chip {
+        display: inline-flex; align-items: center; gap: 12px; padding: 16px 24px; border-radius: 22px;
+        font-family: var(--body); font-weight: 800; font-size: 30px; letter-spacing: 0.08em;
+        background: rgba(245, 235, 215, 0.07); border: 1.5px solid rgba(245, 235, 215, 0.25); color: var(--parchment);
+      }
+      .chip svg { width: 36px; height: 36px; }
+      #chip-cahaya { background: rgba(232, 176, 75, 0.16); border-color: rgba(232, 176, 75, 0.7); color: var(--gold-soft); box-shadow: 0 0 40px rgba(232, 176, 75, 0.25); }
+      #arrow { width: 96px; height: 30px; overflow: visible; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="14" data-width="1080" data-height="1920" data-fps="60">
+
+      <!-- ===== Latar scene isi (sentiasa ada, ditutup oleh malam semasa hook) ===== -->
+      <div id="bg" class="clip" data-start="0" data-duration="14" data-track-index="0"></div>
+      <svg id="pattern" class="clip" data-start="0" data-duration="14" data-track-index="1" viewBox="0 0 1480 2320" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id="star8" width="160" height="160" patternUnits="userSpaceOnUse">
+            <g fill="none" stroke="#f3cf86" stroke-width="2">
+              <rect x="40" y="40" width="80" height="80" />
+              <rect x="40" y="40" width="80" height="80" transform="rotate(45 80 80)" />
+              <circle cx="80" cy="80" r="18" />
+              <path d="M0 0 L40 40 M160 0 L120 40 M0 160 L40 120 M160 160 L120 120" />
+            </g>
+          </pattern>
+        </defs>
+        <rect width="1480" height="2320" fill="url(#star8)" />
+      </svg>
+      <div id="rays" class="clip" data-start="0" data-duration="14" data-track-index="2"></div>
+      <div id="bloom" class="clip" data-start="0" data-duration="14" data-track-index="3"></div>
+      <div id="particles" class="clip" data-start="0" data-duration="14" data-track-index="4"></div>
+
+      <!-- ===== HOOK: malam berbulan, gerbang, siluet berdoa ===== -->
+      <div id="night" class="clip" data-start="0" data-duration="3.6" data-track-index="5">
+        <div id="stars" class="clip"></div>
+        <img id="moon" src="assets/img/moon-nasa.png" alt="" />
+        <div id="moon-tint"></div>
+        <div id="flare"></div>
+        <div id="flare-core"></div>
+        <!-- gerbang mihrab: dinding gelap dengan bukaan arch -->
+        <svg id="arch" viewBox="0 0 1080 1920">
+          <defs>
+            <pattern id="lattice" width="72" height="72" patternUnits="userSpaceOnUse">
+              <g fill="none" stroke="#8fb0ff" stroke-width="1.6">
+                <rect x="18" y="18" width="36" height="36" />
+                <rect x="18" y="18" width="36" height="36" transform="rotate(45 36 36)" />
+              </g>
+            </pattern>
+            <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#030712" /><stop offset="1" stop-color="#01030a" />
+            </linearGradient>
+          </defs>
+          <path fill="url(#wall)" fill-rule="evenodd"
+            d="M0 0 H1080 V1920 H0 Z M150 1920 L150 600 C150 300 320 120 540 110 C760 120 930 300 930 600 L930 1920 Z" />
+          <path fill="url(#lattice)" fill-rule="evenodd" opacity="0.07"
+            d="M0 0 H1080 V1920 H0 Z M150 1920 L150 600 C150 300 320 120 540 110 C760 120 930 300 930 600 L930 1920 Z" />
+          <path d="M150 1920 L150 600 C150 300 320 120 540 110 C760 120 930 300 930 600 L930 1920" fill="none" stroke="#9fbcff" stroke-opacity="0.28" stroke-width="3" />
+          <path d="M124 1920 L124 600 C124 280 300 90 540 82 C780 90 956 280 956 600 L956 1920" fill="none" stroke="#9fbcff" stroke-opacity="0.1" stroke-width="2" />
+        </svg>
+        <!-- lantai bercahaya bulan -->
+        <svg id="floor" viewBox="0 0 1080 1920">
+          <defs>
+            <radialGradient id="floorlight" cx="0.5" cy="0" r="0.6">
+              <stop offset="0" stop-color="#7f9fe0" stop-opacity="0.35" /><stop offset="1" stop-color="#7f9fe0" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <rect x="150" y="1700" width="780" height="220" fill="url(#floorlight)" />
+        </svg>
+        <!-- siluet berdoa (lukisan vektor asli) -->
+        <div id="figure-wrap">
+          <svg id="figure" viewBox="0 0 1080 1920">
+            <g transform="translate(390 1290) scale(1.05)"><g id="fig" fill="#02040b" stroke="#a9c3ff" stroke-opacity="0.35" stroke-width="2" stroke-linejoin="round">
+              <path d="M195 135 C170 150 150 200 140 260 C132 300 118 340 112 380 C106 410 104 440 120 452 L330 452 C345 452 350 435 340 422 C320 400 270 385 232 378 C238 330 248 280 250 230 C252 195 248 165 238 148 Z" />
+              <path d="M205 165 C220 210 240 245 262 262 C275 270 290 262 296 245 L318 160 C320 150 306 145 300 155 L276 232 C262 225 245 200 232 160 Z" />
+              <path d="M298 172 C300 140 312 124 323 128 C332 132 328 160 318 178 Z" />
+              <circle cx="222" cy="108" r="34" />
+              <path d="M252 100 L266 114 L252 118 Z" />
+              <path d="M188 96 L190 64 C210 56 238 56 256 64 L256 96 C236 90 208 90 188 96 Z" />
+            </g></g>
+          </svg>
+        </div>
+        <div id="orb3" class="orb"></div><div id="orb1" class="orb"></div><div id="orb2" class="orb"></div>
+      </div>
+
+      <div id="s-hook" class="clip" data-start="0" data-duration="3.4" data-track-index="6">
+        <div class="line mask" id="h1"><span>Imam Syafi’e</span></div>
+        <div class="line mask" id="h2"><span>pernah mengadu:</span></div>
+        <div class="line mask" id="h3"><span><span class="q" style="color: var(--gold)">“</span>Hafalanku</span></div>
+        <div class="line mask" id="h4"><span>buruk.<span class="q">”</span></span></div>
+        <svg id="h-underline" viewBox="0 0 360 34">
+          <path id="h-ul-path" d="M14 22 C 100 6, 210 30, 346 12" fill="none" stroke="#e8b04b" stroke-width="7" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <!-- ===== ISI: Syair baris 3 — "Ilmu itu cahaya" ===== -->
+      <div id="s-isi" class="clip" data-start="3.18" data-duration="10.82" data-track-index="7">
+        <div id="pill"><span>SYAIR · BARIS</span><span class="num" id="pill-num">3 / 4</span></div>
+        <div id="title" class="mask"><span>Ilmu Itu Cahaya</span></div>
+
+        <div id="book-wrap">
+          <img id="smoke1" class="smoke" src="assets/img/smoke-gold.png" alt="" />
+          <img id="smoke2" class="smoke" src="assets/img/smoke-gold.png" alt="" />
+          <img id="book" src="assets/img/quran-open.png" alt="" />
+          <div id="book-glow"></div>
+          <div id="sparks"></div>
+        </div>
+
+        <div id="arab" lang="ar">
+          <span class="w">وَأَخْبَرَنِي</span><span class="w">بِأَنَّ</span><span class="w">الْعِلْمَ</span><span class="w nur">نُورٌ</span>
+        </div>
+
+        <div id="meaning">
+          <span class="ml">Beliau memberitahuku</span>
+          <span class="ml">sesungguhnya ilmu itu</span>
+          <span class="ml">adalah <span class="kw">cahaya</span></span>
+        </div>
+
+        <div id="diagram">
+          <div class="chip" id="chip-ilmu">
+            <svg viewBox="0 0 48 48" fill="none" stroke="#f5ebd7" stroke-width="3" stroke-linejoin="round"><path d="M24 12 C18 8 10 8 5 10 V38 C10 36 18 36 24 40 C30 36 38 36 43 38 V10 C38 8 30 8 24 12 Z" /><path d="M24 12 V40" /></svg>
+            ILMU
+          </div>
+          <svg id="arrow" viewBox="0 0 96 30">
+            <path id="arrow-line" d="M4 15 H84" stroke="#e8b04b" stroke-width="4" stroke-linecap="round" fill="none" />
+            <path id="arrow-head" d="M74 6 L88 15 L74 24" stroke="#e8b04b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+          </svg>
+          <div class="chip" id="chip-cahaya">
+            <svg viewBox="0 0 48 48" fill="none" stroke="#f3cf86" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="24" r="8" fill="#f3cf86" fill-opacity="0.35" /><path d="M24 4 V10 M24 38 V44 M4 24 H10 M38 24 H44 M10 10 L14 14 M34 34 L38 38 M38 10 L34 14 M14 34 L10 38" /></svg>
+            CAHAYA
+          </div>
+        </div>
+      </div>
+
+      <div id="vignette" class="clip" data-start="0" data-duration="14" data-track-index="8"></div>
+      <div id="flash" class="clip" data-start="2.7" data-duration="1.2" data-track-index="9"></div>
+
+      <!-- ===== Audio ===== -->
+      <audio id="song" src="assets/audio/nasihat-waqi-hijjaz.m4a" data-start="0" data-duration="14" data-media-start="2.5" data-volume="1" data-fade-in="0.15" data-fade-out="2.2" data-track-index="10"></audio>
+      <audio id="sfx1" src="assets/sfx/whoosh.wav" data-start="0.02" data-duration="0.55" data-volume="0.16" data-track-index="11"></audio>
+      <audio id="sfx2" src="assets/sfx/soft-pop.wav" data-start="1.25" data-duration="0.16" data-volume="0.2" data-track-index="12"></audio>
+      <audio id="sfx3" src="assets/sfx/whoosh.wav" data-start="2.86" data-duration="0.55" data-volume="0.22" data-track-index="11"></audio>
+      <audio id="sfx4" src="assets/sfx/tick.wav" data-start="3.79" data-duration="0.05" data-volume="0.16" data-track-index="13"></audio>
+      <audio id="sfx5" src="assets/sfx/soft-pop.wav" data-start="4.86" data-duration="0.16" data-volume="0.22" data-track-index="12"></audio>
+      <audio id="sfx6" src="assets/sfx/soft-pop.wav" data-start="6.38" data-duration="0.16" data-volume="0.18" data-track-index="12"></audio>
+      <audio id="sfx7" src="assets/sfx/soft-pop.wav" data-start="8.55" data-duration="0.16" data-volume="0.15" data-track-index="12"></audio>
+    </div>
+
+    <script>
+      // Semua rawak = LCG berbiji tetap (deterministik, tiada Math.random).
+      let seed = 20260;
+      const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+
+      (function () {
+        const host = document.getElementById("particles");
+        for (let i = 0; i < 34; i++) {
+          const d = document.createElement("div");
+          const size = 3 + rnd() * 6;
+          d.className = "p";
+          d.style.width = d.style.height = size + "px";
+          d.style.left = (rnd() * 1080).toFixed(1) + "px";
+          d.style.top = (200 + rnd() * 1700).toFixed(1) + "px";
+          d.dataset.drift = (60 + rnd() * 160).toFixed(1);
+          d.dataset.op = (0.15 + rnd() * 0.45).toFixed(2);
+          d.dataset.phase = (rnd() * 2).toFixed(2);
+          host.appendChild(d);
+        }
+        const stars = document.getElementById("stars");
+        for (let i = 0; i < 70; i++) {
+          const d = document.createElement("div");
+          const size = 1.5 + rnd() * 2.5;
+          d.className = "s";
+          d.style.width = d.style.height = size + "px";
+          d.style.left = (170 + rnd() * 740).toFixed(1) + "px";
+          d.style.top = (140 + rnd() * 1300).toFixed(1) + "px";
+          d.style.opacity = (0.2 + rnd() * 0.6).toFixed(2);
+          d.dataset.phase = (rnd() * 1.5).toFixed(2);
+          stars.appendChild(d);
+        }
+        const sp = document.getElementById("sparks");
+        for (let i = 0; i < 64; i++) {
+          const d = document.createElement("div");
+          const size = 2.5 + rnd() * 4.5;
+          d.className = "k";
+          d.style.width = d.style.height = size + "px";
+          d.dataset.dx = ((rnd() - 0.5) * 120).toFixed(1);
+          d.dataset.ex = ((rnd() - 0.5) * 380).toFixed(1);
+          d.dataset.ey = (-(320 + rnd() * 420)).toFixed(1);
+          d.dataset.dur = (2.2 + rnd() * 1.6).toFixed(2);
+          sp.appendChild(d);
+        }
+      })();
+
+      const ios = "expo.out";
+      const spring = "back.out(1.25)";
+      const tl = gsap.timeline({ paused: true });
+
+      // ---------- background motion ----------
+      tl.fromTo("#pattern", { rotation: 0, scale: 1.04 }, { rotation: 5, scale: 1.1, duration: 14, ease: "none" }, 0);
+      document.querySelectorAll("#particles .p").forEach((p) => {
+        const ph = parseFloat(p.dataset.phase);
+        tl.fromTo(p, { y: 0, opacity: 0 }, { y: -parseFloat(p.dataset.drift), opacity: parseFloat(p.dataset.op), duration: 14, ease: "none" }, 0);
+        tl.to(p, { scale: 0.4, duration: 1.4, yoyo: true, repeat: 9, ease: "sine.inOut" }, ph);
+      });
+
+      // ---------- HOOK: kamera malam (parallax) ----------
+      document.querySelectorAll("#stars .s").forEach((s) => {
+        tl.to(s, { opacity: 0.1, duration: 0.6, yoyo: true, repeat: 3, ease: "sine.inOut" }, parseFloat(s.dataset.phase));
+      });
+      tl.fromTo("#stars", { y: 0 }, { y: -30, duration: 3.6, ease: "none" }, 0);
+      tl.fromTo(["#moon", "#moon-tint"], { scale: 1.0, y: 30 }, { scale: 1.07, y: -10, duration: 2.8, ease: "power1.out" }, 0);
+      tl.fromTo("#flare", { opacity: 0, x: -140, scaleX: 0.6 }, { opacity: 1, x: 60, scaleX: 1, duration: 2.8, ease: "power1.out" }, 0.1);
+      tl.fromTo("#flare-core", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1.25, duration: 1.0, ease: ios }, 0.2);
+      tl.fromTo(["#orb1", "#orb2", "#orb3"], { opacity: 0, x: 0, y: 0 }, { opacity: 1, x: -40, y: -60, duration: 2.8, ease: "power1.out", stagger: 0.1 }, 0.1);
+      tl.fromTo("#arch", { scale: 1.06 }, { scale: 1.0, duration: 2.8, ease: "power2.out", transformOrigin: "50% 40%" }, 0);
+      tl.fromTo("#figure-wrap", { scale: 1.1, y: 40, opacity: 0 }, { scale: 1.0, y: 0, opacity: 1, duration: 1.6, ease: ios, transformOrigin: "50% 80%" }, 0.05);
+      tl.to("#fig", { y: -4, duration: 0.9, yoyo: true, repeat: 2, ease: "sine.inOut" }, 1.0);
+
+      // teks hook
+      gsap.set(["#h1 > span", "#h2 > span", "#h3 > span", "#h4 > span"], { yPercent: 110 });
+      gsap.set("#h-ul-path", { strokeDasharray: 380, strokeDashoffset: 380 });
+      tl.to("#h1 > span", { yPercent: 0, duration: 0.9, ease: ios }, 0.1);
+      tl.to("#h2 > span", { yPercent: 0, duration: 0.9, ease: ios }, 0.42);
+      tl.fromTo("#h3 > span", { yPercent: 110, scale: 0.96 }, { yPercent: 0, scale: 1, duration: 0.95, ease: ios }, 1.08);
+      tl.fromTo("#h4 > span", { yPercent: 110, scale: 0.96 }, { yPercent: 0, scale: 1, duration: 0.95, ease: ios }, 1.2);
+      tl.to("#h-ul-path", { strokeDashoffset: 0, duration: 0.7, ease: "power2.inOut" }, 1.6);
+      tl.to(["#h1", "#h2", "#h3", "#h4", "#h-underline"], { y: -60, opacity: 0, filter: "blur(14px)", duration: 0.4, ease: "power2.in", stagger: 0.03 }, 2.7);
+
+      // peralihan: masuk ke dalam cahaya bulan -> cahaya ilmu
+      tl.to("#moon, #moon-tint", { scale: 2.6, y: 260, duration: 0.6, ease: "power3.in" }, 2.8);
+      tl.to("#arch", { scale: 1.9, duration: 0.6, ease: "power3.in" }, 2.8);
+      tl.to("#figure-wrap", { y: 160, opacity: 0, duration: 0.35, ease: "power2.in" }, 2.72);
+      tl.to("#flash", { opacity: 1, duration: 0.3, ease: "power2.in" }, 2.9);
+      tl.set("#night", { opacity: 0 }, 3.2);
+      tl.to("#flash", { opacity: 0, duration: 0.75, ease: "power2.out" }, 3.22);
+
+      // ---------- ISI: baris 3 ----------
+      gsap.set("#title > span", { yPercent: 110 });
+      tl.fromTo("#pill", { opacity: 0, y: 30, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: ios }, 3.2);
+      tl.to("#title > span", { yPercent: 0, duration: 1.0, ease: ios }, 3.3);
+      tl.fromTo("#pill-num", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: ios }, 3.79);
+
+      // Al-Quran: naik dengan condong 3D, kemudian terapung perlahan
+      tl.fromTo("#book", { opacity: 0, y: 90, rotationX: 38, scale: 0.9, filter: "drop-shadow(0 26px 30px rgba(0,0,0,0.65)) sepia(0.12) saturate(1.05) blur(8px)" },
+        { opacity: 1, y: 0, rotationX: 0, scale: 1, filter: "drop-shadow(0 26px 30px rgba(0,0,0,0.65)) sepia(0.12) saturate(1.05) blur(0px)", duration: 1.3, ease: ios }, 3.45);
+      tl.to("#book", { y: -8, duration: 1.6, yoyo: true, repeat: 4, ease: "sine.inOut" }, 4.75);
+      tl.fromTo("#book-wrap", { scale: 1 }, { scale: 1.045, duration: 9, ease: "none" }, 4.0);
+      tl.fromTo("#book-glow", { opacity: 0, scale: 0.6 }, { opacity: 0.55, scale: 1, duration: 1.0, ease: ios }, 4.1);
+      tl.to("#book-glow", { opacity: 1, scale: 1.25, duration: 0.9, ease: ios }, 4.86);
+      tl.to("#book-glow", { opacity: 0.75, scale: 1.1, duration: 0.8, yoyo: true, repeat: 7, ease: "sine.inOut" }, 5.8);
+
+      // asap keemasan berpusar
+      tl.fromTo("#smoke1", { opacity: 0, rotation: -24, scale: 0.9, x: 40 }, { opacity: 0.42, rotation: -14, scale: 1.05, x: -30, duration: 9, ease: "sine.inOut" }, 4.3);
+      tl.fromTo("#smoke2", { opacity: 0, rotation: 200, scaleY: -1, scale: 0.85, x: -40 }, { opacity: 0.3, rotation: 188, scale: 1.0, x: 30, duration: 9, ease: "sine.inOut" }, 4.6);
+
+      // percikan cahaya naik dari celah kitab
+      document.querySelectorAll("#sparks .k").forEach((k, i) => {
+        const t0 = 4.7 + (i % 32) * 0.24 + (i >= 32 ? 0.12 : 0);
+        const dur = parseFloat(k.dataset.dur);
+        tl.fromTo(k, { x: parseFloat(k.dataset.dx), y: 0, opacity: 0, scale: 1 },
+          { x: parseFloat(k.dataset.ex), y: parseFloat(k.dataset.ey), scale: 0.3, duration: dur, ease: "power1.out" }, t0);
+        tl.to(k, { opacity: 1, duration: 0.3, ease: "power1.out" }, t0);
+        tl.to(k, { opacity: 0, duration: dur * 0.55, ease: "power1.in" }, t0 + dur * 0.45);
+      });
+
+      // teks Arab perkataan demi perkataan
+      gsap.utils.toArray("#arab .w").forEach((w, i) => {
+        tl.fromTo(w, { opacity: 0, y: 34, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.85, ease: ios }, 4.19 + i * 0.22);
+      });
+      tl.fromTo("#arab .nur", { scale: 0.85 }, { scale: 1, duration: 0.9, ease: spring }, 4.86);
+      tl.fromTo("#bloom", { opacity: 0, scale: 0.55 }, { opacity: 0.95, scale: 1.25, duration: 1.1, ease: ios }, 4.86);
+      tl.to("#bloom", { opacity: 0.6, scale: 1.1, duration: 2.0, ease: "sine.inOut" }, 5.96);
+      tl.fromTo("#rays", { opacity: 0, rotation: -8 }, { opacity: 0.8, rotation: 0, duration: 1.6, ease: ios }, 4.9);
+      tl.to("#rays", { rotation: 10, duration: 8.6, ease: "none" }, 6.5);
+
+      // maksud + keyword
+      tl.fromTo("#meaning .ml", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.9, ease: ios, stagger: 0.28 }, 5.45);
+      tl.fromTo("#meaning .kw", { opacity: 0, x: 26, scale: 0.9 }, { opacity: 1, x: 0, scale: 1, duration: 0.85, ease: spring }, 6.38);
+
+      // rajah ILMU -> CAHAYA
+      gsap.set("#arrow-line", { strokeDasharray: 82, strokeDashoffset: 82 });
+      gsap.set("#arrow-head", { strokeDasharray: 40, strokeDashoffset: 40 });
+      tl.fromTo("#chip-ilmu", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.8, ease: ios }, 7.69);
+      tl.to("#arrow-line", { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut" }, 7.95);
+      tl.to("#arrow-head", { strokeDashoffset: 0, duration: 0.3, ease: "power2.out" }, 8.4);
+      tl.fromTo("#chip-cahaya", { opacity: 0, x: 40, scale: 0.9 }, { opacity: 1, x: 0, scale: 1, duration: 0.85, ease: spring }, 8.55);
+
+      // penutup preview
+      tl.to("#s-isi", { opacity: 0, y: -24, filter: "blur(8px)", duration: 1.1, ease: "power2.inOut" }, 12.7);
+      tl.to(["#bloom", "#rays"], { opacity: 0, duration: 1.2, ease: "power2.inOut" }, 12.7);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

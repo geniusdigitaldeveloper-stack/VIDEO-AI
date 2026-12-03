@@ -1,0 +1,11 @@
+# Hyperframes cache/snapshots
+.hyperframes/
+node_modules/
+# Render output (contains the commercial song) — share privately, not in this public repo
+**/out/*.mp4
+# Third-party media not licensed for public redistribution
+**/assets/audio/
+**/assets/img/quran-user.jpg
+# CC BY-SA assets no longer used (v2 only)
+**/assets/img/quran-open.png
+**/assets/img/smoke-gold.png

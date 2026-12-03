@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ms" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <!-- PREVIEW v3: hook (latar malam: bulan dalam gerbang, tanpa orang) + 1 scene isi (gambar Al-Quran user, tidak diubah).
+         Gerakan tenang sahaja: fade, mask reveal, zoom perlahan. Tiada elemen terbang naik.
+         Lagu bermula di 2.5s fail (intro senyap dipotong). Sumber imej: assets/SOURCES.md -->
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Playfair Display"; font-weight: 800; src: url("assets/fonts/playfair-display-latin-800-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Cinzel"; font-weight: 600; src: url("assets/fonts/cinzel-latin-600-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Amiri"; font-weight: 400; src: url("assets/fonts/amiri-arabic-400-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Cormorant Garamond"; font-weight: 500; font-style: italic; src: url("assets/fonts/cormorant-garamond-latin-500-italic.woff2") format("woff2"); }
+      @font-face { font-family: "Cormorant Garamond"; font-weight: 700; font-style: italic; src: url("assets/fonts/cormorant-garamond-latin-700-italic.woff2") format("woff2"); }
+      @font-face { font-family: "Plus Jakarta Sans"; font-weight: 700; src: url("assets/fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2"); }
+
+      :root {
+        --gold: #e8b04b;
+        --gold-soft: #f3cf86;
+        --parchment: #f5ebd7;
+        --hook: "Playfair Display", serif;
+        --title: "Cinzel", serif;
+        --arab: "Amiri", serif;
+        --meaning: "Cormorant Garamond", serif;
+        --body: "Plus Jakarta Sans", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #07080b;
+        -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; color: var(--parchment); }
+      .clip { position: absolute; inset: 0; }
+      #bg { z-index: 0; } #photo { z-index: 2; } #night { z-index: 6; } #grain { z-index: 8; pointer-events: none; }
+      #s-hook, #s-isi { z-index: 10; }
+
+      /* ---------- latar scene isi: hangat gelap, ikut tona gambar ---------- */
+      #bg { background: radial-gradient(110% 70% at 50% 32%, #1d1914 0%, #0e0d0c 50%, #07080b 100%); }
+
+      /* gambar Al-Quran user: dipapar seperti asal, tepi dilebur ke latar */
+      #photo { left: 0; top: 40px; right: auto; bottom: auto; width: 1080px; height: 1080px; overflow: hidden; opacity: 0; }
+      #photo img { position: absolute; left: 0; top: 0; width: 1080px; height: 1080px; transform-origin: 50% 66%; }
+      #photo {
+        -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 80%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+        -webkit-mask-composite: source-in; mask-composite: intersect; }
+      #photo .scrim { position: absolute; inset: 0; background: radial-gradient(70% 26% at 50% 33%, rgba(7,8,11,0.55) 0%, rgba(7,8,11,0) 100%); }
+      #backdrop { z-index: 1; overflow: hidden; opacity: 0; }
+      #backdrop img { position: absolute; left: -420px; top: -40px; width: 1920px; height: 1920px; filter: blur(46px) brightness(0.38) saturate(1.1); }
+      #backdrop .fade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,8,11,0.2) 0%, rgba(7,8,11,0.1) 50%, rgba(7,8,11,0.65) 100%); }
+
+      /* ---------- HOOK: malam, bulan dalam gerbang (tanpa orang) ---------- */
+      #night { background: linear-gradient(180deg, #0a1734 0%, #07112a 50%, #040a18 100%); overflow: hidden; }
+      #stars .s { position: absolute; border-radius: 50%; background: #dfe8ff; }
+      #moon-halo { position: absolute; left: 140px; top: 15px; width: 800px; height: 800px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(170, 200, 255, 0.42) 0%, rgba(120, 160, 255, 0.16) 38%, rgba(120, 160, 255, 0) 68%); }
+      #moon { position: absolute; left: 290px; top: 165px; width: 500px; height: 500px; filter: brightness(1.06) contrast(1.04); }
+      #moon-tint { position: absolute; left: 290px; top: 165px; width: 500px; height: 500px; border-radius: 50%;
+        background: radial-gradient(circle at 40% 35%, rgba(160, 190, 255, 0) 35%, rgba(70, 110, 220, 0.32) 100%); mix-blend-mode: multiply; }
+      #arch { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+
+      .mask { display: block; overflow: hidden; padding: 0.06em 0.12em 0.14em; margin: -0.06em -0.12em -0.14em; }
+      .mask > span { display: block; will-change: transform; }
+
+      #s-hook { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; left: 120px; right: auto; width: 720px; top: 700px; bottom: auto; height: 548px; }
+      #s-hook .line { font-family: var(--hook); font-weight: 800; line-height: 1.04; letter-spacing: -0.01em; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.75); }
+      #h1 { font-size: 104px; color: var(--gold); }
+      #h2 { font-size: 70px; color: rgba(245, 235, 215, 0.86); margin-top: 14px; }
+      #h3 { font-size: 112px; color: var(--parchment); margin-top: 34px; }
+      #h4 { font-size: 112px; color: var(--parchment); }
+      .q { color: var(--gold); }
+      #h-underline { display: block; width: 360px; height: 34px; margin: 4px auto 0; overflow: visible; }
+
+      /* ---------- ISI: Syair baris 3 ---------- */
+      #s-isi { left: 120px; right: auto; width: 720px; top: 288px; bottom: auto; height: 960px; text-align: center; }
+      #head { position: absolute; left: 0; top: 4px; width: 720px; display: flex; flex-direction: column; align-items: center; }
+      #pill {
+        display: inline-flex; align-items: center; gap: 14px; padding: 12px 26px; border-radius: 999px;
+        font-family: var(--body); font-weight: 700; font-size: 28px; letter-spacing: 0.18em; color: var(--gold-soft);
+        background: rgba(10, 10, 12, 0.45); border: 1.5px solid rgba(232, 176, 75, 0.5);
+      }
+      #pill .num { font-variant-numeric: tabular-nums; color: var(--parchment); }
+      #title { margin-top: 20px; font-family: var(--title); font-weight: 600; font-size: 74px; letter-spacing: 0.04em; line-height: 1.1; white-space: nowrap;
+        background: linear-gradient(180deg, #fff3d6 0%, var(--gold-soft) 55%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+        filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.8)); }
+      #body { position: absolute; left: 0; top: 628px; width: 720px; display: flex; flex-direction: column; align-items: center; }
+      #arab { direction: rtl; font-family: var(--arab); font-weight: 400; font-size: 80px; line-height: 1.55; color: var(--parchment); white-space: nowrap;
+        text-shadow: 0 4px 26px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.6); }
+      #arab .w { display: inline-block; margin: 0 0.14em; }
+      #arab .nur { color: var(--gold-soft); text-shadow: 0 0 28px rgba(232, 176, 75, 0.85), 0 4px 26px rgba(0, 0, 0, 0.9); }
+      #meaning { margin-top: 2px; font-family: var(--meaning); font-style: italic; font-weight: 500; font-size: 50px; line-height: 1.16; color: rgba(245, 235, 215, 0.95); max-width: 600px;
+        text-shadow: 0 4px 22px rgba(0, 0, 0, 0.85); }
+      #meaning .ml { display: block; }
+      #meaning .kw { font-weight: 700; color: var(--gold-soft); display: inline-block; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="12.5" data-width="1080" data-height="1920" data-fps="60">
+
+      <div id="bg" class="clip" data-start="0" data-duration="12.5" data-track-index="0"></div>
+
+      <!-- latar kabur daripada gambar yang sama (isi ruang bawah) -->
+      <div id="backdrop" class="clip" data-start="2.7" data-duration="9.8" data-track-index="1"><img src="assets/img/quran-user.jpg" alt="" /><div class="fade"></div></div>
+      <!-- gambar user (tidak diubah) -->
+      <div id="photo" class="clip" data-start="2.7" data-duration="9.8" data-track-index="1">
+        <img id="photo-img" src="assets/img/quran-user.jpg" alt="" />
+        <div class="scrim"></div>
+      </div>
+
+      <!-- ===== HOOK: latar malam ===== -->
+      <div id="night" class="clip" data-start="0" data-duration="3.7" data-track-index="2">
+        <div id="stars" class="clip"></div>
+        <div id="moon-halo"></div>
+        <img id="moon" src="assets/img/moon-nasa.png" alt="" />
+        <div id="moon-tint"></div>
+        <svg id="arch" viewBox="0 0 1080 1920">
+          <defs>
+            <pattern id="lattice" width="72" height="72" patternUnits="userSpaceOnUse">
+              <g fill="none" stroke="#8fb0ff" stroke-width="1.4">
+                <rect x="18" y="18" width="36" height="36" />
+                <rect x="18" y="18" width="36" height="36" transform="rotate(45 36 36)" />
+              </g>
+            </pattern>
+            <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#030712" /><stop offset="1" stop-color="#01030a" />
+            </linearGradient>
+            <linearGradient id="floorlight" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#7f9fe0" stop-opacity="0.22" /><stop offset="1" stop-color="#7f9fe0" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+                    <path fill="url(#wall)" fill-rule="evenodd"
+            d="M0 0 H1080 V1920 H0 Z M150 1920 L150 600 C150 300 320 120 540 110 C760 120 930 300 930 600 L930 1920 Z" />
+          <path fill="url(#lattice)" fill-rule="evenodd" opacity="0.06"
+            d="M0 0 H1080 V1920 H0 Z M150 1920 L150 600 C150 300 320 120 540 110 C760 120 930 300 930 600 L930 1920 Z" />
+          <path d="M150 1920 L150 600 C150 300 320 120 540 110 C760 120 930 300 930 600 L930 1920" fill="none" stroke="#a9c3ff" stroke-opacity="0.3" stroke-width="3" />
+        </svg>
+      </div>
+
+      <div id="s-hook" class="clip" data-start="0" data-duration="3.3" data-track-index="3">
+        <div class="line mask" id="h1"><span>Imam Syafi’e</span></div>
+        <div class="line mask" id="h2"><span>pernah mengadu:</span></div>
+        <div class="line mask" id="h3"><span><span class="q">“</span>Hafalanku</span></div>
+        <div class="line mask" id="h4"><span>buruk.<span class="q">”</span></span></div>
+        <svg id="h-underline" viewBox="0 0 360 34">
+          <path id="h-ul-path" d="M14 22 C 100 6, 210 30, 346 12" fill="none" stroke="#e8b04b" stroke-width="7" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <!-- ===== ISI: Syair baris 3 — "Ilmu itu cahaya" ===== -->
+      <div id="s-isi" class="clip" data-start="3.4" data-duration="9.1" data-track-index="4">
+        <div id="head">
+          <div id="pill"><span>SYAIR · BARIS</span><span class="num" id="pill-num">3 / 4</span></div>
+          <div id="title" class="mask"><span>Ilmu Itu Cahaya</span></div>
+        </div>
+        <div id="body">
+          <div id="arab" lang="ar">
+            <span class="w">وَأَخْبَرَنِي</span><span class="w">بِأَنَّ</span><span class="w">الْعِلْمَ</span><span class="w nur">نُورٌ</span>
+          </div>
+          <div id="meaning">
+            <span class="ml">Beliau memberitahuku</span>
+            <span class="ml">sesungguhnya ilmu itu</span>
+            <span class="ml">adalah <span class="kw">cahaya</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Audio ===== -->
+      <audio id="song" src="assets/audio/nasihat-waqi-hijjaz.m4a" data-start="0" data-duration="12.5" data-media-start="2.5" data-volume="1" data-fade-in="0.15" data-fade-out="2.0" data-track-index="10"></audio>
+      <audio id="sfx1" src="assets/sfx/whoosh.wav" data-start="0.02" data-duration="0.55" data-volume="0.14" data-track-index="11"></audio>
+      <audio id="sfx2" src="assets/sfx/soft-pop.wav" data-start="1.25" data-duration="0.16" data-volume="0.2" data-track-index="12"></audio>
+      <audio id="sfx3" src="assets/sfx/whoosh.wav" data-start="2.86" data-duration="0.55" data-volume="0.2" data-track-index="11"></audio>
+      <audio id="sfx4" src="assets/sfx/tick.wav" data-start="3.79" data-duration="0.05" data-volume="0.16" data-track-index="13"></audio>
+      <audio id="sfx5" src="assets/sfx/soft-pop.wav" data-start="4.86" data-duration="0.16" data-volume="0.22" data-track-index="12"></audio>
+      <audio id="sfx6" src="assets/sfx/soft-pop.wav" data-start="6.38" data-duration="0.16" data-volume="0.18" data-track-index="12"></audio>
+    </div>
+
+    <script>
+      let seed = 20260;
+      const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+      (function () {
+        const stars = document.getElementById("stars");
+        for (let i = 0; i < 60; i++) {
+          const d = document.createElement("div");
+          const size = 1.4 + rnd() * 2.2;
+          d.className = "s";
+          d.style.width = d.style.height = size + "px";
+          d.style.left = (170 + rnd() * 740).toFixed(1) + "px";
+          d.style.top = (140 + rnd() * 1400).toFixed(1) + "px";
+          d.style.opacity = (0.2 + rnd() * 0.55).toFixed(2);
+          d.dataset.phase = (rnd() * 1.5).toFixed(2);
+          stars.appendChild(d);
+        }
+      })();
+
+      const ios = "expo.out";
+      const tl = gsap.timeline({ paused: true });
+
+      // ---------- HOOK: latar tenang (kelip bintang, cahaya bulan bernafas) ----------
+      document.querySelectorAll("#stars .s").forEach((s) => {
+        tl.to(s, { opacity: 0.08, duration: 0.7, yoyo: true, repeat: 3, ease: "sine.inOut" }, parseFloat(s.dataset.phase));
+      });
+      tl.fromTo("#moon-halo", { opacity: 0.55, scale: 0.96 }, { opacity: 1, scale: 1.03, duration: 1.6, yoyo: true, repeat: 1, ease: "sine.inOut" }, 0);
+      tl.fromTo("#night", { scale: 1.03 }, { scale: 1.0, duration: 3.2, ease: "power1.out", transformOrigin: "50% 30%" }, 0);
+
+      gsap.set(["#h1 > span", "#h2 > span", "#h3 > span", "#h4 > span"], { yPercent: 110 });
+      gsap.set("#h-ul-path", { strokeDasharray: 380, strokeDashoffset: 380 });
+      tl.to("#h1 > span", { yPercent: 0, duration: 0.9, ease: ios }, 0.1);
+      tl.to("#h2 > span", { yPercent: 0, duration: 0.9, ease: ios }, 0.42);
+      tl.to("#h3 > span", { yPercent: 0, duration: 0.95, ease: ios }, 1.08);
+      tl.to("#h4 > span", { yPercent: 0, duration: 0.95, ease: ios }, 1.2);
+      tl.to("#h-ul-path", { strokeDashoffset: 0, duration: 0.7, ease: "power2.inOut" }, 1.6);
+
+      // peralihan: lebur lembut (tiada zoom / tiada terbang)
+      tl.to("#s-hook", { opacity: 0, filter: "blur(10px)", duration: 0.55, ease: "power2.inOut" }, 2.72);
+      tl.to(["#photo", "#backdrop"], { opacity: 1, duration: 0.9, ease: "power2.inOut" }, 2.75);
+      tl.to("#night", { opacity: 0, duration: 0.7, ease: "power2.inOut" }, 2.75);
+
+      // ---------- ISI ----------
+      // gambar: fokus masuk, kemudian zoom sangat perlahan ke arah kitab
+      tl.fromTo("#photo-img", { scale: 1.06, filter: "blur(10px)" }, { scale: 1.0, filter: "blur(0px)", duration: 1.4, ease: ios }, 2.8);
+      tl.to("#photo-img", { scale: 1.06, duration: 8.3, ease: "none" }, 4.2);
+
+      gsap.set("#title > span", { yPercent: 110 });
+      tl.fromTo("#pill", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8, ease: ios }, 3.45);
+      tl.to("#title > span", { yPercent: 0, duration: 1.0, ease: ios }, 3.55);
+      tl.fromTo("#pill-num", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: ios }, 3.79);
+
+      gsap.utils.toArray("#arab .w").forEach((w, i) => {
+        tl.fromTo(w, { opacity: 0, y: 24, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.85, ease: ios }, 4.19 + i * 0.22);
+      });
+      tl.fromTo("#meaning .ml", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.9, ease: ios, stagger: 0.28 }, 5.45);
+      tl.fromTo("#meaning .kw", { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.85, ease: ios }, 6.38);
+
+      // penutup preview
+      tl.to("#s-isi", { opacity: 0, filter: "blur(8px)", duration: 1.0, ease: "power2.inOut" }, 11.2);
+      tl.to(["#photo", "#backdrop"], { opacity: 0, duration: 1.2, ease: "power2.inOut" }, 11.2);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
