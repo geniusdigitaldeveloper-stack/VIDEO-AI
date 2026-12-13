@@ -31,9 +31,9 @@ Gaya tetap user untuk semua video rakaman skrin. Gabung dengan `video-subtitle-s
 
 ## Pergerakan mouse
 1. **Jejak kursor** dari piksel (`pipeline/track.py`): kesan warna kursor (contoh kursor hijau-lime Windows, HSV 31-44); isi jurang <=1.5 s.
-2. **Ring sorotan lembut** biru air (84 px sumber, border `rgba(56,189,248,.85)`, glow) ikut kursor sepanjang video.
+2. **Tiada bulatan biru ikut kursor** (user tak mahu). Kursor asal dalam rakaman sudah cukup.
 3. *(Hanya jika user benarkan edit video raw)* **Zoom sikit ke kawasan kursor** sekitar setiap klik/menu penting: naik 0.9 s sebelum klik ke 1.5x, tahan 0.8 s, turun 0.6 s. Zoom titik-tetap pada kursor (translate = f*(1-z)), clamp supaya tiada tepi kosong. Tween pada **wrapper**, bukan pada `<video>`.
-4. **Setiap KLIK**: titik merah `#FF2D2D` pop + dua bulatan merah `#FF3B3B` mengembang & pudar (0.6 s) + bunyi klik halus. Kesan klik dari `pipeline/clicks.py` (kursor pegun + perubahan skrin setempat, buang skrol guna phase-correlation), **sahkan secara visual** (tile sebelum/selepas) sebelum guna.
+4. **Setiap KLIK butang**: **riak air merah** - cakera merah lembut berkembang + titik merah `#FF2D2D` pop + **4 gelang merah `#FF3B3B` berperingkat** (selang 0.13 s, 0.75-1.1 s, border menipis, glow) seperti riak air + bunyi klik halus. Kesan klik dari `pipeline/clicks.py` (kursor pegun + perubahan skrin setempat, buang skrol guna phase-correlation), **sahkan secara visual** (tile sebelum/selepas) sebelum guna.
 
 ## Hook pembuka
 - Cari momen **klik butang utama** (buka app / butang open / hasil muncul). Jadikan **pembuka** (2.5-3 s), bukan di tengah: **SFX impact lembut + whoosh**, kesan klik merah, gegar kecil pada frame. (Zoom sinematik & kilat pada video hanya jika user benarkan edit video raw.)
@@ -64,10 +64,11 @@ Gaya tetap user untuk semua video rakaman skrin. Gabung dengan `video-subtitle-s
 - Pop-up individu setiap **100 s** (dan masuk awal ~0.35 s): scale 0->1 `back.out`, glow ring, kilauan kaca; idle terapung perlahan.
 - Jika lebih dari satu logo: setiap logo animasi sendiri (jangan group).
 - **Outro** (~5.6 s): frame video mengecil & kabur keluar, logo meluncur ke tengah (`expo.inOut`), spring besar gaya iOS (`elastic.out(1,.6)`), kilauan kaca, bernafas perlahan, pudar ke putih.
+- **Bawah logo di outro: link website ditulis PENUH** (cth. `https://geniusdigital.space`), Poppins Bold ~46 px navy, muncul naik + nyah-kabur selepas logo mendarat.
 
 ## Aliran kerja
 1. Muat turun video (Drive: `drive.usercontent.google.com/download?id=...&confirm=t`), `ffprobe` saiz/fps.
 2. `transcribe.py` -> `track.py` -> `clicks.py` (+ sahkan tile) -> `islands.py` -> `build_edl.py` (isi CLICKS, REMOVE, HOOK) -> `cut2.py` -> `prep.py` (isi FIX istilah, STEPS, highlight HOOK) -> `audio.py`.
 3. Salin `hyperframes/` ke projek, letak `assets/edited.mp4`, `assets/bed.wav`, `assets/logo1.png`, `assets/fonts/` (Poppins 500/600/600i/700/800), `data.js`.
 4. `npx hyperframes check`, `snapshot --at ...` momen hook/klik/step/outro.
-5. **Preview dulu** (`render -q draft -f 30`), tunjuk user. Render akhir hanya selepas user setuju.
+5. **Preview dulu** (`render -q draft -f 30`), tunjuk user. Render akhir hanya selepas user setuju (cth. `render -q delivery -f 60 --video-frame-format png`).

@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "historyId": "0fd751d5-f980-4597-9cd2-e27e41a103fb",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "assets/fonts/Amiri-400.ttf": {
+      "hash": "7f19c4a5dc77b0ef435b430d750759170def15d6e3801006e0704dadc7f220e3",
+      "content": "/root/.cache/hyperframes/history/0fd751d5-f980-4597-9cd2-e27e41a103fb/blobs/7f/7f19c4a5dc77b0ef435b430d750759170def15d6e3801006e0704dadc7f220e3"
+    },
+    "assets/fonts/Poppins-500.ttf": {
+      "hash": "fcff04f4bec2b3636f05ed894dc1f9a752c4cb587ee49857ec7a82abaf6ca016",
+      "content": "/root/.cache/hyperframes/history/0fd751d5-f980-4597-9cd2-e27e41a103fb/blobs/fc/fcff04f4bec2b3636f05ed894dc1f9a752c4cb587ee49857ec7a82abaf6ca016"
+    },
+    "assets/fonts/Poppins-600.ttf": {
+      "hash": "dae40ca7b35fe7501bda2e4140a6860b1db47330be5d3c8ab6971fd83a70e9a5",
+      "content": "/root/.cache/hyperframes/history/0fd751d5-f980-4597-9cd2-e27e41a103fb/blobs/da/dae40ca7b35fe7501bda2e4140a6860b1db47330be5d3c8ab6971fd83a70e9a5"
+    },
+    "assets/fonts/Poppins-600i.ttf": {
+      "hash": "b4de1c6c4adfb29175cc846d6fc80bf317f8850aef72707f74601f8910b45436",
+      "content": "/root/.cache/hyperframes/history/0fd751d5-f980-4597-9cd2-e27e41a103fb/blobs/b4/b4de1c6c4adfb29175cc846d6fc80bf317f8850aef72707f74601f8910b45436"
+    },
+    "assets/fonts/Poppins-700.ttf": {
+      "hash": "1984efdda0fbe207d7ac20feac2ba7c2768c92a90094b02a206c9d58cc30ff2e",
+      "content": "/root/.cache/hyperframes/history/0fd751d5-f980-4597-9cd2-e27e41a103fb/blobs/19/1984efdda0fbe207d7ac20feac2ba7c2768c92a90094b02a206c9d58cc30ff2e"
+    },
+    "assets/fonts/Poppins-800.ttf": {
+      "hash": "5e8a5c3c2a56c3bc1b135645ca9637b9b64dc3fed5fbf85cb5ed144e06bb6d48",
+      "content": "/root/.cache/hyperframes/history/0fd751d5-f980-4597-9cd2-e27e41a103fb/blobs/5e/5e8a5c3c2a56c3bc1b135645ca9637b9b64dc3fed5fbf85cb5ed144e06bb6d48"
+    },
+    "assets/logo1.png": {
+      "hash": "7b8055e35ce96e0016ff1e2b371b30c00c6e39aa59bd333551b54e6cb6091abd",
+      "content": "/root/.cache/hyperframes/history/0fd751d5-f980-4597-9cd2-e27e41a103fb/blobs/7b/7b8055e35ce96e0016ff1e2b371b30c00c6e39aa59bd333551b54e6cb6091abd"
+    },
+    "data.js": {
+      "hash": "e80da3494b88c60e00fb77b6f88021567afe9e2d1df72755a45aff88013330a6",
+      "content": "/root/.cache/hyperframes/history/0fd751d5-f980-4597-9cd2-e27e41a103fb/blobs/e8/e80da3494b88c60e00fb77b6f88021567afe9e2d1df72755a45aff88013330a6"
+    },
+    "hyperframes.json": {
+      "hash": "53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50",
+      "content": "/root/.cache/hyperframes/history/0fd751d5-f980-4597-9cd2-e27e41a103fb/blobs/53/53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50"
+    },
+    "index.html": {
+      "hash": "37c49e2ccab3dbccfffd6b1b1cc9c37e2bf3b7fbab1e3ae7e35be63996fdf3e9",
+      "content": "/root/.cache/hyperframes/history/0fd751d5-f980-4597-9cd2-e27e41a103fb/blobs/37/37c49e2ccab3dbccfffd6b1b1cc9c37e2bf3b7fbab1e3ae7e35be63996fdf3e9"
+    },
+    "meta.json": {
+      "hash": "4af5d2f5ca47d92b6191b58e44b7a0a937d41b98c3f2e6e18b2d8edeffa7a867",
+      "content": "/root/.cache/hyperframes/history/0fd751d5-f980-4597-9cd2-e27e41a103fb/blobs/4a/4af5d2f5ca47d92b6191b58e44b7a0a937d41b98c3f2e6e18b2d8edeffa7a867"
+    },
+    "package.json": {
+      "hash": "fc9e6bbf042c134dfcc34c2518eb5dc2c5b19fb238b89c244f3cea1432db675f",
+      "content": "/root/.cache/hyperframes/history/0fd751d5-f980-4597-9cd2-e27e41a103fb/blobs/fc/fc9e6bbf042c134dfcc34c2518eb5dc2c5b19fb238b89c244f3cea1432db675f"
+    },
+    "assets/bed.wav": {
+      "hash": "8fd9a327d88517c58de6250fed66951625293ec6fa25bc81fe3a66a7a8f9c886",
+      "content": "/root/.cache/hyperframes/history/0fd751d5-f980-4597-9cd2-e27e41a103fb/blobs/8f/8fd9a327d88517c58de6250fed66951625293ec6fa25bc81fe3a66a7a8f9c886"
+    },
+    "assets/edited.mp4": {
+      "hash": "92aa8553492f831a01ebc3af749a529149af550bbd64fdd4d8290d0801211f51",
+      "content": "/root/.cache/hyperframes/history/0fd751d5-f980-4597-9cd2-e27e41a103fb/blobs/92/92aa8553492f831a01ebc3af749a529149af550bbd64fdd4d8290d0801211f51"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "a4e9b372-a451-43ae-81ef-6bf6ee161a1d"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "id": "a4e9b372-a451-43ae-81ef-6bf6ee161a1d",
+        "scope": "project",
+        "report": "/home/user/VIDEO-AI/projects/medsoc-permata-camar-tiktok/.hyperframes/artifacts/checks/a4e9b372-a451-43ae-81ef-6bf6ee161a1d.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1797165032987,
+        "contentHash": "5430116e6dd1e8506d5a3a250c2aa9ea0c8a35b066adeb01633f153b485c478b",
+        "revision": null,
+        "inputFingerprint": "257d654a6f0fd444eee5e13b02fc546405f593f1575ecc3c47b64c03856a1e4f",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": {
+      "revision": null,
+      "id": "ad8ec1cf-cb35-4691-8732-77fb5fee42d9-3"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "scope": "full",
+        "id": "ad8ec1cf-cb35-4691-8732-77fb5fee42d9-0",
+        "image": "/home/user/VIDEO-AI/projects/medsoc-permata-camar-tiktok/.hyperframes/artifacts/snapshots/8d3cf02b-4f80-484e-aebc-195f24544e59/frame-00-at-28.3s.png",
+        "time": 28.3,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797165042339,
+        "contentHash": "e59efe5406677f0d241b8a2ac370edacd17ce6577ef6d39f5ca7968395a406cb",
+        "revision": null,
+        "inputFingerprint": "257d654a6f0fd444eee5e13b02fc546405f593f1575ecc3c47b64c03856a1e4f",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ad8ec1cf-cb35-4691-8732-77fb5fee42d9-1",
+        "image": "/home/user/VIDEO-AI/projects/medsoc-permata-camar-tiktok/.hyperframes/artifacts/snapshots/8d3cf02b-4f80-484e-aebc-195f24544e59/frame-01-at-28.6s.png",
+        "time": 28.6,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797165042339,
+        "contentHash": "d6cf86bacf2eb0350494d4c55e29f3398a29e617f7afa14016ff5d8715159e2d",
+        "revision": null,
+        "inputFingerprint": "257d654a6f0fd444eee5e13b02fc546405f593f1575ecc3c47b64c03856a1e4f",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ad8ec1cf-cb35-4691-8732-77fb5fee42d9-2",
+        "image": "/home/user/VIDEO-AI/projects/medsoc-permata-camar-tiktok/.hyperframes/artifacts/snapshots/8d3cf02b-4f80-484e-aebc-195f24544e59/frame-02-at-34.05s.png",
+        "time": 34.05,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797165042340,
+        "contentHash": "44676f1db4a0f18ff13f209766abceddfa957ed9620f07e7a0455d77e38972c0",
+        "revision": null,
+        "inputFingerprint": "257d654a6f0fd444eee5e13b02fc546405f593f1575ecc3c47b64c03856a1e4f",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ad8ec1cf-cb35-4691-8732-77fb5fee42d9-3",
+        "image": "/home/user/VIDEO-AI/projects/medsoc-permata-camar-tiktok/.hyperframes/artifacts/snapshots/8d3cf02b-4f80-484e-aebc-195f24544e59/frame-03-at-163.8s.png",
+        "time": 163.8,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797165042340,
+        "contentHash": "c391b6a23fcffb16b24d7fd522a73b0aefa0f8a1b390bffc24943b4fdcf37fa1",
+        "revision": null,
+        "inputFingerprint": "257d654a6f0fd444eee5e13b02fc546405f593f1575ecc3c47b64c03856a1e4f",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  }
+}

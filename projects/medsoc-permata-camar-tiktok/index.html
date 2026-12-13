@@ -67,7 +67,10 @@
       .cfx { position: absolute; left: 0; top: 0; width: 0; height: 0; }
       .cfx .dot { position: absolute; width: 26px; height: 26px; margin: -13px; border-radius: 50%; background: #ff2d2d;
         box-shadow: 0 0 18px rgba(255, 45, 45, 0.85); opacity: 0; }
-      .cfx .r { position: absolute; width: 40px; height: 40px; margin: -20px; border-radius: 50%; border: 6px solid #ff3b3b; opacity: 0; }
+      .cfx .r { position: absolute; width: 40px; height: 40px; margin: -20px; border-radius: 50%; border: 5px solid #ff3b3b; opacity: 0;
+        box-shadow: 0 0 10px rgba(255, 59, 59, 0.55), inset 0 0 8px rgba(255, 59, 59, 0.35); }
+      .cfx .w { position: absolute; width: 40px; height: 40px; margin: -20px; border-radius: 50%; opacity: 0;
+        background: radial-gradient(circle, rgba(255, 45, 45, 0.45) 0%, rgba(255, 45, 45, 0.22) 45%, rgba(255, 45, 45, 0) 70%); }
 
       /* ---------- callout step (ikut mouse, di bawah frame) ---------- */
       .callout { position: absolute; left: 0; top: 1458px; height: 52px; opacity: 0; transform-origin: 50% 0; white-space: nowrap; }
@@ -111,6 +114,8 @@
       .logo .shine i { position: absolute; top: -20%; left: -60%; width: 40%; height: 140%; transform: rotate(18deg);
         background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent); }
 
+      #site { position: absolute; left: 0; right: 0; top: 1092px; text-align: center; opacity: 0;
+        font-family: "Poppins"; font-weight: 700; font-size: 46px; letter-spacing: 0.2px; color: #0b1a3a; }
       #whiteout { position: absolute; inset: 0; background: #f7faff; opacity: 0; }
     </style>
   </head>
@@ -135,7 +140,6 @@
           <div id="scaler">
             <div id="zoomer">
               <video id="vid" class="clip" data-start="0" data-duration="160.1" data-media-start="0" data-has-audio="true" data-volume="1" src="assets/edited.mp4" playsinline></video>
-              <div id="ring"></div>
               <div id="cfxs"></div>
             </div>
           </div>
@@ -153,6 +157,7 @@
 
       <div class="logo" id="logo1"><div class="glow"></div><img src="assets/logo1.png" alt="" /><div class="shine" data-layout-ignore><i></i></div></div>
 
+      <div id="site">https://geniusdigital.space</div>
       <div id="whiteout"></div>
       <audio id="bed" class="clip" data-start="0" data-duration="165.7" data-volume="1" src="assets/bed.wav"></audio>
     </div>
@@ -221,31 +226,26 @@
       tl.to("#hook", { opacity: 0, scale: 0.9, y: 20, duration: 0.3, ease: "power2.in" }, 2.62);
       // transition flash hook -> main
 
-      /* ---------------- zoom + cursor ring ---------------- */
-      const kf = D.kf; // [t, z, tx, ty, cx, cy, vis]
+      const kf = D.kf; // [t, z, tx, ty, cx, cy, vis] (dipakai untuk callout ikut mouse)
       tl.set("#zoomer", { x: 0, y: 0, scale: 1, transformOrigin: "0 0" }, 0);
-      tl.set("#ring", { x: kf[0][4], y: kf[0][5] }, 0);
-      for (let i = 1; i < kf.length; i++) {
-        const [t, z, tx, ty, cx, cy, v] = kf[i], dt = t - kf[i - 1][0];
-        tl.to("#ring", { x: cx, y: cy, duration: dt, ease: "none" }, kf[i - 1][0]);
-        if (v !== kf[i - 1][6]) tl.to("#ring", { opacity: v ? 1 : 0, duration: 0.25 }, t);
-      }
-      tl.set("#ring", { opacity: kf[0][6] ? 1 : 0 }, 0);
 
       /* ---------------- click FX (merah) ---------------- */
       const cHostFx = document.getElementById("cfxs");
       D.clicks.forEach((c, i) => {
         const el = document.createElement("div");
         el.className = "cfx";
-        el.innerHTML = '<div class="dot"></div><div class="r"></div><div class="r"></div>';
+        // riak air merah: cakera lembut + 4 gelang berperingkat
+        el.innerHTML = '<div class="w"></div><div class="r"></div><div class="r"></div><div class="r"></div><div class="r"></div><div class="dot"></div>';
         el.style.left = c.x + "px"; el.style.top = c.y + "px";
         cHostFx.appendChild(el);
-        const [dot, r1, r2] = el.children;
+        const kids = el.children, wv = kids[0], dot = kids[5];
+        tl.fromTo(wv, { opacity: 0.9, scale: 0.3 }, { opacity: 0, scale: 4.2, duration: 0.9, ease: "power2.out", immediateRender: false }, c.t);
         tl.fromTo(dot, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1.15, duration: 0.08, ease: "power2.out", immediateRender: false }, c.t);
-        tl.to(dot, { opacity: 0, scale: 0.6, duration: 0.35, ease: "power2.in" }, c.t + 0.18);
-        tl.fromTo(r1, { opacity: 0.95, scale: 0.4 }, { opacity: 0, scale: 3.6, duration: 0.6, ease: "power2.out", immediateRender: false }, c.t);
-        tl.fromTo(r2, { opacity: 0.8, scale: 0.4 }, { opacity: 0, scale: 2.6, duration: 0.6, ease: "power2.out", immediateRender: false }, c.t + 0.12);
-        tl.fromTo("#ring", { scale: 1 }, { scale: 0.75, duration: 0.08, yoyo: true, repeat: 1, ease: "power1.inOut", immediateRender: false }, c.t);
+        tl.to(dot, { opacity: 0, scale: 0.6, duration: 0.35, ease: "power2.in" }, c.t + 0.2);
+        [1, 2, 3, 4].forEach((k, j) => {
+          tl.fromTo(kids[k], { opacity: 0.95 - j * 0.15, scale: 0.35, borderWidth: 6 - j },
+            { opacity: 0, scale: 3.4 + j * 0.7, borderWidth: 1, duration: 0.75 + j * 0.12, ease: "sine.out", immediateRender: false }, c.t + j * 0.13);
+        });
       });
 
       /* ---------------- callout steps (ikut mouse) ---------------- */
@@ -322,6 +322,8 @@
       tl.fromTo("#logo1 .shine i", { x: 0 }, { x: 330, duration: 1.0, ease: "power2.inOut", immediateRender: false }, O + 1.9);
       tl.to("#logo1", { y: 880 - L1.y - 8, duration: 1.4, ease: "sine.inOut" }, O + 2.4);
       tl.to("#logo1", { scale: 3.0, opacity: 0, filter: "blur(8px)", duration: 0.6, ease: "power2.in" }, END - 0.7);
+      tl.fromTo("#site", { opacity: 0, y: 24, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power3.out", immediateRender: false }, O + 1.5);
+      tl.to("#site", { opacity: 0, y: -10, duration: 0.5, ease: "power2.in" }, END - 0.7);
       tl.to("#whiteout", { opacity: 1, duration: 0.4 }, END - 0.42);
       tl.set({}, {}, END);
       tl.seek(0);
