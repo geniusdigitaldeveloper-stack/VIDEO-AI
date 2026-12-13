@@ -1,4 +1,5 @@
-import json,numpy as np,re
+import json,numpy as np,re,sys
+OUT=sys.argv[1] if len(sys.argv)>1 else 'proj/data.js'
 E=json.load(open('edl.json'))
 # recompute actual out times from frame counts
 t=0
@@ -36,9 +37,13 @@ for w in words:
 for w in mw: w['e']=min(w['e'],w['s']+0.9)
 out=[]
 for w in mw:
+    best=None
     for k,o in enumerate(E):
-        mid=(w['s']+w['e'])/2
-        if o['src0']<=mid<o['src1'] and o['speed']==1:
+        if k==0 or o['speed']!=1: continue
+        ov=min(w['e'],o['src1'])-max(w['s'],o['src0'])
+        if ov>0.12 and (best is None or ov>best[0]): best=(ov,k)
+    for k,o in enumerate(E):
+        if best and k==best[1]:
             s=o['out0']+(max(w['s'],o['src0'])-o['src0']); e=o['out0']+(min(w['e'],o['src1'])-o['src0'])
             if k==0: continue  # hook shows hook text instead
             low=re.sub(r'[^a-z\-]','',w['t'].lower())
@@ -141,6 +146,6 @@ for i,st in enumerate(steps):
     nxt=steps[i+1]['t'] if i+1<len(steps) else TOTAL
     st['d']=round(min(4.2,nxt-st['t']-0.2),3)
 data={'total':round(TOTAL,3),'lines':L,'clicks':clicks,'kf':kf,'steps':steps,'fw':FW,'fh':FH}
-open('proj/data.js','w').write('window.EDIT_DATA='+json.dumps(data,ensure_ascii=False)+';')
+open(OUT,'w').write('window.EDIT_DATA='+json.dumps(data,ensure_ascii=False)+';')
 print('total',TOTAL,'lines',len(L),'clicks',len(clicks),'steps',[(s['n'],s['t'],s['label']) for s in steps])
 for l in L[:40]: print(l['s'],l['e'],' '.join(('*'+w['t']+'*' if w['en'] else w['t'])+('['+w['h']+']' if 'h' in w else '') for w in l['w']))

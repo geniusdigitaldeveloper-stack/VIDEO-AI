@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="ms">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <style>
+      @font-face { font-family: "Poppins"; font-weight: 500; font-style: normal; src: url("assets/fonts/Poppins-500.ttf"); }
+      @font-face { font-family: "Poppins"; font-weight: 600; font-style: normal; src: url("assets/fonts/Poppins-600.ttf"); }
+      @font-face { font-family: "Poppins"; font-weight: 600; font-style: italic; src: url("assets/fonts/Poppins-600i.ttf"); }
+      @font-face { font-family: "Poppins"; font-weight: 700; font-style: normal; src: url("assets/fonts/Poppins-700.ttf"); }
+      @font-face { font-family: "Poppins"; font-weight: 800; font-style: normal; src: url("assets/fonts/Poppins-800.ttf"); }
+      :root {
+        /* Layout: frame video ~72% tinggi kanvas, di tengah & sedikit ke atas, ruang subtitle di bawah */
+        --frame-w: 840px;
+        --frame-h: 1262px;
+        --frame-x: 120px;
+        --frame-y: 170px;
+        --sub: #38bdf8;          /* subtitle ucapan: biru air cerah */
+        --hook-yellow: #ffe08a;  /* HOOK: kuning butter */
+        --hook-red: #ff4d4d;     /* HOOK: merah cerah */
+        --navy: #0b1020;
+        --blue: #2563eb;
+        --cyan: #22d3ee;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #f4f8ff; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Poppins", sans-serif; }
+      .clip { position: absolute; inset: 0; }
+
+      /* ---------- latar cerah beranimasi ---------- */
+      #bg { background: linear-gradient(160deg, #fbfdff 0%, #eef5ff 45%, #e4efff 100%); overflow: hidden; }
+      #grid { position: absolute; inset: -120px; opacity: 0.55;
+        background-image:
+          linear-gradient(rgba(37, 99, 235, 0.07) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(37, 99, 235, 0.07) 1px, transparent 1px);
+        background-size: 60px 60px; }
+      .blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.45; }
+      #b1 { width: 620px; height: 620px; left: -160px; top: -180px; background: #93c5fd; }
+      #b2 { width: 560px; height: 560px; right: -140px; top: 120px; background: #a5f3fc; }
+      #b3 { width: 520px; height: 520px; left: 380px; bottom: -260px; background: #c7d2fe; }
+      #b4 { width: 420px; height: 420px; right: 260px; bottom: -200px; background: #bae6fd; }
+      .pix { position: absolute; border-radius: 3px; }
+      .card { position: absolute; border-radius: 22px; background: rgba(255, 255, 255, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 20px 50px rgba(37, 99, 235, 0.08); backdrop-filter: blur(6px); }
+      .card .dots { position: absolute; left: 18px; top: 16px; display: flex; gap: 7px; }
+      .card .dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+      .card .ln { position: absolute; left: 18px; height: 10px; border-radius: 6px; background: rgba(37, 99, 235, 0.16); }
+      .card .bar { position: absolute; bottom: 18px; width: 18px; border-radius: 5px 5px 2px 2px; background: linear-gradient(#38bdf8, #2563eb); opacity: 0.5; }
+      #wave { position: absolute; left: -200px; bottom: -10px; width: 2400px; height: 240px; opacity: 0.55; }
+
+      /* ---------- frame video ---------- */
+      #frame { position: absolute; left: var(--frame-x); top: var(--frame-y); width: var(--frame-w); height: var(--frame-h);
+        border-radius: 20px; padding: 0; background: #fff;
+        box-shadow: 0 0 0 6px #ffffff, 0 0 0 7px rgba(37, 99, 235, 0.18), 0 30px 70px rgba(15, 40, 100, 0.22), 0 8px 20px rgba(15, 40, 100, 0.1); }
+      #viewport { position: absolute; inset: 0; border-radius: 20px; overflow: hidden; background: #fff; }
+      #scaler { position: absolute; left: 0; top: 0; width: 1034px; height: 1554px; transform-origin: 0 0; transform: scale(0.812379); }
+      #zoomer { position: absolute; left: 0; top: 0; width: 1034px; height: 1554px; transform-origin: 0 0; }
+      #vid { position: absolute; left: 0; top: 0; width: 1034px; height: 1554px; object-fit: fill; }
+      #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+      /* cursor highlight ring (lembut) */
+      #ring { position: absolute; left: 0; top: 0; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%;
+        border: 4px solid rgba(56, 189, 248, 0.85); background: radial-gradient(circle, rgba(56, 189, 248, 0.22), rgba(56, 189, 248, 0.06) 70%);
+        box-shadow: 0 0 24px rgba(56, 189, 248, 0.55); opacity: 0; }
+      /* click FX merah */
+      .cfx { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+      .cfx .dot { position: absolute; width: 26px; height: 26px; margin: -13px; border-radius: 50%; background: #ff2d2d;
+        box-shadow: 0 0 18px rgba(255, 45, 45, 0.85); opacity: 0; }
+      .cfx .r { position: absolute; width: 40px; height: 40px; margin: -20px; border-radius: 50%; border: 6px solid #ff3b3b; opacity: 0; }
+
+      /* ---------- callout step (ikut mouse, di bawah frame) ---------- */
+      .callout { position: absolute; left: 0; top: 1458px; height: 52px; opacity: 0; transform-origin: 50% 0; white-space: nowrap; }
+      .callout .inner { position: absolute; left: 0; top: 0; transform: translateX(-50%); display: flex; align-items: center; gap: 12px;
+        height: 60px; padding: 0 26px 0 8px; border-radius: 26px; background: rgba(255, 255, 255, 0.92);
+        border: 1px solid rgba(37, 99, 235, 0.22); box-shadow: 0 12px 30px rgba(15, 40, 100, 0.16); }
+      .callout .caret { position: absolute; left: 50%; margin-left: -9px; top: -9px; width: 18px; height: 18px; background: rgba(255, 255, 255, 0.95);
+        transform: rotate(45deg); border-left: 1px solid rgba(37, 99, 235, 0.22); border-top: 1px solid rgba(37, 99, 235, 0.22); }
+      .callout .num { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: #fff;
+        font-weight: 700; font-size: 24px; background: linear-gradient(135deg, #2563eb, #22d3ee); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4); }
+      .callout .lab { font-weight: 600; font-size: 28px; color: #0b1a3a; letter-spacing: 0.1px; }
+      .callout .lab small { font-weight: 700; font-size: 18px; color: #2563eb; letter-spacing: 1.6px; margin-right: 8px; }
+
+      /* ---------- subtitle (bawah frame) ---------- */
+      #subzone { position: absolute; left: 0; right: 0; top: 1540px; height: 130px; }
+      .line { position: absolute; left: 0; right: 0; top: 18px; text-align: center; white-space: nowrap; opacity: 0; }
+      .line .pill { display: inline-block; padding: 12px 34px 14px; border-radius: 22px; background: rgba(11, 16, 32, 0.86);
+        box-shadow: 0 14px 34px rgba(11, 16, 32, 0.25); }
+      .line .pill { max-width: 940px; white-space: normal; }
+      .line span { font-family: "Poppins"; font-weight: 600; font-size: 50px; line-height: 1.15; color: var(--sub);
+        paint-order: stroke fill; -webkit-text-stroke: 5px var(--navy); opacity: 0.5; margin: 0 6px; display: inline-block; }
+      .line span.en { font-style: italic; }
+      .line span.hy { color: var(--hook-yellow); }
+      .line span.hr { color: var(--hook-red); }
+      /* HOOK besar dalam zon subtitle */
+      #hook { position: absolute; left: 50px; top: 1462px; width: 980px; text-align: center; opacity: 0; }
+      #hook .h1 { font-weight: 800; font-size: 70px; line-height: 1.05; color: var(--hook-yellow); letter-spacing: -1px;
+        paint-order: stroke fill; -webkit-text-stroke: 10px var(--navy); text-shadow: 0 10px 30px rgba(11, 16, 32, 0.35); }
+      #hook .h1 em { font-style: normal; color: var(--hook-red); }
+      #hook .h2 { margin-top: 14px; display: inline-block; font-weight: 700; font-size: 28px; color: #fff; padding: 8px 22px;
+        border-radius: 14px; background: var(--hook-red); box-shadow: 0 10px 24px rgba(255, 77, 77, 0.35); }
+
+      /* ---------- logo (kiri) ---------- */
+      .logo { position: absolute; width: 104px; height: 104px; margin: -52px 0 0 -52px; }
+      .logo img, .logo .ph { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 26px;
+        box-shadow: 0 16px 34px rgba(15, 40, 100, 0.22); }
+      .logo .ph { font-size: 28px !important; background: linear-gradient(145deg, #ffffff, #e8f0ff); border: 2px dashed rgba(37, 99, 235, 0.45);
+        display: grid; place-items: center; font-weight: 700; color: #2563eb; font-size: 20px; text-align: center; line-height: 1.1; }
+      .logo .glow { position: absolute; inset: -14px; border-radius: 40px; border: 3px solid rgba(56, 189, 248, 0.9); opacity: 0; }
+      .logo .shine { position: absolute; inset: 0; border-radius: 26px; overflow: hidden; }
+      .logo .shine i { position: absolute; top: -20%; left: -60%; width: 40%; height: 140%; transform: rotate(18deg);
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent); }
+
+      #whiteout { position: absolute; inset: 0; background: #f7faff; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="165.7" data-width="1080" data-height="1920">
+      <div id="bg" class="clip" data-layout-ignore data-start="0" data-duration="165.7">
+        <div id="grid"></div>
+        <div class="blob" id="b1"></div><div class="blob" id="b2"></div><div class="blob" id="b3"></div><div class="blob" id="b4"></div>
+        <div id="pixels"></div>
+        <div id="cards"></div>
+        <svg id="wave" viewBox="0 0 2400 240" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#60a5fa" /><stop offset="0.5" stop-color="#22d3ee" /><stop offset="1" stop-color="#3b82f6" /></linearGradient>
+          </defs>
+          <path d="M0 150 C 300 60, 600 230, 900 140 S 1500 60, 1800 150 S 2250 210, 2400 130 L 2400 240 L 0 240 Z" fill="url(#wg)" opacity="0.28" />
+          <path d="M0 185 C 350 120, 700 240, 1050 175 S 1650 120, 2000 190 S 2300 200, 2400 170 L 2400 240 L 0 240 Z" fill="url(#wg)" opacity="0.35" />
+        </svg>
+      </div>
+
+      <div id="frame">
+        <div id="viewport">
+          <div id="scaler">
+            <div id="zoomer">
+              <video id="vid" class="clip" data-start="0" data-duration="160.1" data-media-start="0" data-has-audio="true" data-volume="1" src="assets/edited.mp4" playsinline></video>
+              <div id="ring"></div>
+              <div id="cfxs"></div>
+            </div>
+          </div>
+          <div id="flash"></div>
+        </div>
+      </div>
+
+      <div id="callouts"></div>
+
+      <div id="subzone"></div>
+      <div id="hook">
+        <div class="h1">Claude Code Bina Sistem Ni <em>Siap-Siap!</em></div>
+        <div class="h2">Template • Copywriting • Berita, Semua Auto AI</div>
+      </div>
+
+      <div class="logo" id="logo1"><div class="glow"></div><img src="assets/logo1.png" alt="" /><div class="shine" data-layout-ignore><i></i></div></div>
+
+      <div id="whiteout"></div>
+      <audio id="bed" class="clip" data-start="0" data-duration="165.7" data-volume="1" src="assets/bed.wav"></audio>
+    </div>
+
+    <script>
+      const D = window.EDIT_DATA;
+      const TOTAL = D.total, OUTRO = 5.6, END = TOTAL + OUTRO;
+      const S = 840 / 1034, FX = 120, FY = 170;
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+
+      // deterministic PRNG
+      let seed = 12345;
+      const rnd = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
+
+      /* ---------------- background ---------------- */
+      tl.fromTo("#grid", { x: 0, y: 0 }, { x: -60 * 6, y: -60 * 4, duration: END, ease: "none" }, 0);
+      const blobs = [["#b1", 140, 90], ["#b2", -120, 110], ["#b3", 160, -90], ["#b4", -150, -70]];
+      blobs.forEach(([id, dx, dy], i) => {
+        const seg = 14 + i * 3;
+        for (let t = 0, k = 0; t < END; t += seg, k++) {
+          tl.to(id, { x: k % 2 ? 0 : dx, y: k % 2 ? 0 : dy, scale: k % 2 ? 1 : 1.12, duration: seg, ease: "sine.inOut" }, t);
+        }
+      });
+      const pixHost = document.getElementById("pixels");
+      for (let i = 0; i < 26; i++) {
+        const p = document.createElement("div");
+        p.className = "pix";
+        const sz = 8 + Math.floor(rnd() * 14);
+        const side = rnd() * 1060;
+        Object.assign(p.style, { width: sz + "px", height: sz + "px", left: side + "px", top: 1950 + "px",
+          background: rnd() < 0.5 ? "#2563eb" : "#22d3ee", opacity: (0.12 + rnd() * 0.2).toFixed(2) });
+        pixHost.appendChild(p);
+        const dur = 18 + rnd() * 16, off = rnd() * dur;
+        for (let t = -off; t < END; t += dur) {
+          tl.fromTo(p, { y: 0, rotation: 0 }, { y: -2100, rotation: 90 + rnd() * 90, duration: dur, ease: "none", immediateRender: false }, Math.max(0, t));
+        }
+      }
+      // floating faint UI cards (no text)
+      const cards = [ [700, 30, 330, 120], [-70, 1700, 330, 170], [760, 1690, 300, 190], [-90, 700, 190, 150], [990, 1050, 180, 140] ];
+      const cHost = document.getElementById("cards");
+      cards.forEach(([x, y, w, h], i) => {
+        const c = document.createElement("div");
+        c.className = "card";
+        Object.assign(c.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+        c.innerHTML = '<div class="dots"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>' +
+          '<div class="ln" style="top:44px;width:' + (w * 0.55) + 'px"></div><div class="ln" style="top:64px;width:' + (w * 0.38) + 'px;opacity:.7"></div>' +
+          (i % 2 === 0 ? [0, 1, 2, 3, 4].map((k) => '<div class="bar" style="left:' + (w - 150 + k * 26) + 'px;height:' + (20 + k * 14) + 'px"></div>').join("") : "");
+        cHost.appendChild(c);
+        const seg = 7 + i;
+        for (let t = 0, k = 0; t < END; t += seg, k++) {
+          tl.to(c, { y: k % 2 ? 0 : -16 - i * 2, rotation: k % 2 ? 0 : (i % 2 ? 0.8 : -0.8), duration: seg, ease: "sine.inOut" }, t);
+        }
+      });
+      for (let t = 0, k = 0; t < END; t += 9, k++) tl.to("#wave", { x: k % 2 ? 0 : 160, duration: 9, ease: "sine.inOut" }, t);
+
+      /* ---------------- frame entrance + hook ---------------- */
+      tl.fromTo("#frame", { scale: 0.94, opacity: 0, filter: "blur(10px)" }, { scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.55, ease: "power3.out" }, 0);
+      const hookClick = D.clicks.find((c) => c.hook);
+      const hT = hookClick.t;
+      tl.fromTo("#hook", { opacity: 0, scale: 0.35, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.42, ease: "back.out(2.2)" }, hT - 0.02);
+      tl.to("#hook", { x: -8, duration: 0.04, yoyo: true, repeat: 5, ease: "none" }, hT + 0.02);
+      tl.to("#hook", { x: 0, duration: 0.01 }, hT + 0.26);
+      tl.fromTo("#frame", { y: 0 }, { y: 6, duration: 0.05, yoyo: true, repeat: 3, ease: "none", immediateRender: false }, hT);
+      tl.to("#hook", { opacity: 0, scale: 0.9, y: 20, duration: 0.3, ease: "power2.in" }, 2.62);
+      // transition flash hook -> main
+
+      /* ---------------- zoom + cursor ring ---------------- */
+      const kf = D.kf; // [t, z, tx, ty, cx, cy, vis]
+      tl.set("#zoomer", { x: 0, y: 0, scale: 1, transformOrigin: "0 0" }, 0);
+      tl.set("#ring", { x: kf[0][4], y: kf[0][5] }, 0);
+      for (let i = 1; i < kf.length; i++) {
+        const [t, z, tx, ty, cx, cy, v] = kf[i], dt = t - kf[i - 1][0];
+        tl.to("#ring", { x: cx, y: cy, duration: dt, ease: "none" }, kf[i - 1][0]);
+        if (v !== kf[i - 1][6]) tl.to("#ring", { opacity: v ? 1 : 0, duration: 0.25 }, t);
+      }
+      tl.set("#ring", { opacity: kf[0][6] ? 1 : 0 }, 0);
+
+      /* ---------------- click FX (merah) ---------------- */
+      const cHostFx = document.getElementById("cfxs");
+      D.clicks.forEach((c, i) => {
+        const el = document.createElement("div");
+        el.className = "cfx";
+        el.innerHTML = '<div class="dot"></div><div class="r"></div><div class="r"></div>';
+        el.style.left = c.x + "px"; el.style.top = c.y + "px";
+        cHostFx.appendChild(el);
+        const [dot, r1, r2] = el.children;
+        tl.fromTo(dot, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1.15, duration: 0.08, ease: "power2.out", immediateRender: false }, c.t);
+        tl.to(dot, { opacity: 0, scale: 0.6, duration: 0.35, ease: "power2.in" }, c.t + 0.18);
+        tl.fromTo(r1, { opacity: 0.95, scale: 0.4 }, { opacity: 0, scale: 3.6, duration: 0.6, ease: "power2.out", immediateRender: false }, c.t);
+        tl.fromTo(r2, { opacity: 0.8, scale: 0.4 }, { opacity: 0, scale: 2.6, duration: 0.6, ease: "power2.out", immediateRender: false }, c.t + 0.12);
+        tl.fromTo("#ring", { scale: 1 }, { scale: 0.75, duration: 0.08, yoyo: true, repeat: 1, ease: "power1.inOut", immediateRender: false }, c.t);
+      });
+
+      /* ---------------- callout steps (ikut mouse) ---------------- */
+      const screenX = (row) => FX + row[4] * S;
+      const kAt = (t) => kf[Math.min(kf.length - 1, Math.max(0, Math.round(t * 10)))];
+      const clampX = (x) => Math.max(250, Math.min(830, x));
+      const callHost = document.getElementById("callouts");
+      D.steps.forEach((st) => {
+        const call = document.createElement("div");
+        call.className = "callout";
+        call.innerHTML = '<div class="inner"><div class="caret"></div><div class="num">' + st.n + '</div><div class="lab"><small>STEP</small><span>' + st.label + "</span></div></div>";
+        callHost.appendChild(call);
+        tl.set(call, { x: clampX(screenX(kAt(st.t))) }, 0);
+        tl.fromTo(call, { opacity: 0, scale: 0.6, y: -10 }, { opacity: 1, scale: 1, y: 0, duration: 0.35, ease: "back.out(2)", immediateRender: false }, st.t);
+        for (let t = st.t; t < st.t + st.d; t += 0.3) {
+          tl.to(call, { x: clampX(screenX(kAt(t + 0.3))), duration: 0.3, ease: "sine.inOut" }, t);
+        }
+        tl.to(call, { opacity: 0, y: -6, duration: 0.25, ease: "power2.in" }, st.t + st.d - 0.25);
+      });
+
+      /* ---------------- subtitles ---------------- */
+      const zone = document.getElementById("subzone");
+      D.lines.forEach((ln) => {
+        const el = document.createElement("div");
+        el.className = "line";
+        const pill = document.createElement("div");
+        pill.className = "pill";
+        el.appendChild(pill);
+        ln.w.forEach((w) => {
+          const s = document.createElement("span");
+          s.textContent = w.t;
+          if (w.en) s.classList.add("en");
+          if (w.h === "y") s.classList.add("hy");
+          if (w.h === "r") s.classList.add("hr");
+          pill.appendChild(s);
+        });
+        zone.appendChild(el);
+        tl.fromTo(el, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.14, ease: "power2.out", immediateRender: false }, ln.s);
+        tl.to(el, { opacity: 0, duration: 0.04, ease: "none" }, ln.e - 0.04);
+        ln.w.forEach((w, k) => {
+          tl.fromTo(pill.children[k], { opacity: 0.5, scale: 1 }, { opacity: 1, scale: 1.06, duration: 0.08, immediateRender: false }, w.s);
+          tl.to(pill.children[k], { scale: 1, duration: 0.12 }, w.s + 0.08);
+        });
+      });
+
+      /* ---------------- logo (kiri, pop-up setiap 100 s) ---------------- */
+      const L1 = { x: 86, y: 92 };
+      gsap.set("#logo1", { left: L1.x, top: L1.y });
+      tl.set("#logo1", { scale: 0, opacity: 0 }, 0);
+      const pop = (id, t) => {
+        tl.fromTo(id, { scale: 0.0, opacity: 0, rotation: -12 }, { scale: 1, opacity: 1, rotation: 0, duration: 0.7, ease: "back.out(2.4)", immediateRender: false }, t);
+        tl.fromTo(id + " .glow", { opacity: 0.95, scale: 0.85 }, { opacity: 0, scale: 1.35, duration: 0.8, ease: "power2.out", immediateRender: false }, t + 0.25);
+        tl.fromTo(id + " .shine i", { x: 0 }, { x: 330, duration: 0.9, ease: "power2.inOut", immediateRender: false }, t + 0.35);
+      };
+      const bump = (id, t) => {
+        tl.to(id, { scale: 1.2, rotation: -8, duration: 0.25, ease: "power2.out" }, t);
+        tl.to(id, { scale: 1, rotation: 0, duration: 0.6, ease: "elastic.out(1, 0.45)" }, t + 0.25);
+        tl.fromTo(id + " .glow", { opacity: 0.95, scale: 0.85 }, { opacity: 0, scale: 1.35, duration: 0.8, ease: "power2.out", immediateRender: false }, t + 0.1);
+        tl.fromTo(id + " .shine i", { x: 0 }, { x: 330, duration: 0.9, ease: "power2.inOut", immediateRender: false }, t + 0.2);
+      };
+      pop("#logo1", 0.35);
+      for (let t = 100; t < TOTAL - 3; t += 100) bump("#logo1", t);
+      for (let t = 1.5, k = 0; t + 3.2 < TOTAL - 0.4; t += 3.2, k++) tl.to("#logo1", { y: k % 2 ? 0 : -6, duration: 3.2, ease: "sine.inOut" }, t);
+
+      /* ---------------- outro iOS-style ---------------- */
+      const O = TOTAL;
+      tl.to("#frame", { scale: 0.86, opacity: 0, filter: "blur(14px)", duration: 0.7, ease: "power3.in" }, O - 0.25);
+      tl.to("#subzone, #callouts", { opacity: 0, duration: 0.3 }, O - 0.3);
+      tl.to(".card", { opacity: 0.2, duration: 0.8 }, O);
+      // iOS-style: icon glides to centre, springs up, glass shine sweep, soft breathing
+      tl.to("#logo1", { x: 540 - L1.x, y: 880 - L1.y, rotation: 0, duration: 1.1, ease: "expo.inOut" }, O + 0.2);
+      tl.to("#logo1", { scale: 3.2, duration: 1.4, ease: "elastic.out(1, 0.6)" }, O + 0.75);
+      tl.fromTo("#logo1 .glow", { opacity: 0.9, scale: 0.9 }, { opacity: 0, scale: 1.3, duration: 1.0, immediateRender: false }, O + 1.2);
+      tl.fromTo("#logo1 .shine i", { x: 0 }, { x: 330, duration: 1.0, ease: "power2.inOut", immediateRender: false }, O + 1.9);
+      tl.to("#logo1", { y: 880 - L1.y - 8, duration: 1.4, ease: "sine.inOut" }, O + 2.4);
+      tl.to("#logo1", { scale: 3.0, opacity: 0, filter: "blur(8px)", duration: 0.6, ease: "power2.in" }, END - 0.7);
+      tl.to("#whiteout", { opacity: 1, duration: 0.4 }, END - 0.42);
+      tl.set({}, {}, END);
+      tl.seek(0);
+    </script>
+  </body>
+</html>

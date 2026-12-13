@@ -7,7 +7,18 @@ description: Gaya edit tetap untuk video RAKAMAN SKRIN dan TUTORIAL rakaman skri
 
 Gaya tetap user untuk semua video rakaman skrin. Gabung dengan `video-subtitle-style` (WAJIB) dan `video-sound-and-captions`. Tool: **Hyperframes** (komposisi HTML + GSAP), ffmpeg (potong/grade), Python (transkripsi, jejak kursor, audio). Templat & skrip: `templates/video/screen-tutorial/`.
 
-## Susun atur kanvas (1920x1080 YouTube/desktop)
+## Peraturan utama (keutamaan user)
+- **Video raw dalam frame JANGAN diedit**: tiada zoom, tiada crop, tiada colour grade/filter, tiada kilat atau teks di atasnya. **Letak sahaja**, kekal saiz/nisbah asal. Yang dibenarkan di atas video hanya ring kursor dan kesan klik merah. (Potong jeda/ayat ulang dan 2x bahagian bosan pada garis masa masih dibuat.)
+- **Saiz kanvas ikut platform yang user minta**. Bila user sebut TikTok/Reels/Shorts, guna **1080x1920 (9:16)**, bukan 1920x1080. Jika tak disebut, tanya.
+
+## Susun atur kanvas TikTok 1080x1920 (9:16)
+- Frame video lebar ~840 px (cth. potret 1034x1554 -> 840x1262), x=120, atas y=170, bucu bulat 20 px, bezel putih.
+- Logo bucu kiri atas (~104 px, pusat ~86,92).
+- Callout step y ~1458, subtitle y ~1540-1670 (fon 50 px, maks lebar 940), hook pembuka y ~1462 (ExtraBold 70 px, boleh 2 baris).
+- Bawah 250 px kosong (UI TikTok); elak teks di lajur kanan x>980 antara y 900-1600.
+- Templat: `templates/video/screen-tutorial/hyperframes-9x16/`.
+
+## Susun atur kanvas YouTube 1920x1080 (16:9)
 - **Video raw kekal saiz/nisbah asal** (jangan crop, jangan stretch). Skala supaya tinggi frame ~72% kanvas (cth. potret 1034x1554 -> 519x780).
 - Frame **di tengah dan sedikit ke atas** (atas ~40 px), **jangan rapat** dengan tepi atas. Bucu bulat 20 px, bezel putih 6 px, bayang lembut.
 - **Tiada teks / infografik / grafik di atas atau dalam video.** Pengecualian sahaja: ring kursor dan kesan klik (ia menanda mouse).
@@ -21,11 +32,11 @@ Gaya tetap user untuk semua video rakaman skrin. Gabung dengan `video-subtitle-s
 ## Pergerakan mouse
 1. **Jejak kursor** dari piksel (`pipeline/track.py`): kesan warna kursor (contoh kursor hijau-lime Windows, HSV 31-44); isi jurang <=1.5 s.
 2. **Ring sorotan lembut** biru air (84 px sumber, border `rgba(56,189,248,.85)`, glow) ikut kursor sepanjang video.
-3. **Zoom sikit ke kawasan kursor** sekitar setiap klik/menu penting: naik 0.9 s sebelum klik ke 1.5x, tahan 0.8 s, turun 0.6 s. Zoom titik-tetap pada kursor (translate = f*(1-z)), clamp supaya tiada tepi kosong. Tween pada **wrapper**, bukan pada `<video>`.
+3. *(Hanya jika user benarkan edit video raw)* **Zoom sikit ke kawasan kursor** sekitar setiap klik/menu penting: naik 0.9 s sebelum klik ke 1.5x, tahan 0.8 s, turun 0.6 s. Zoom titik-tetap pada kursor (translate = f*(1-z)), clamp supaya tiada tepi kosong. Tween pada **wrapper**, bukan pada `<video>`.
 4. **Setiap KLIK**: titik merah `#FF2D2D` pop + dua bulatan merah `#FF3B3B` mengembang & pudar (0.6 s) + bunyi klik halus. Kesan klik dari `pipeline/clicks.py` (kursor pegun + perubahan skrin setempat, buang skrol guna phase-correlation), **sahkan secara visual** (tile sebelum/selepas) sebelum guna.
 
 ## Hook pembuka
-- Cari momen **klik butang utama** (buka app / butang open / hasil muncul). Jadikan **pembuka** (2.5-3 s), bukan di tengah: tolak zoom sinematik ke kursor (1.0 -> 1.85x), **SFX impact lembut + whoosh**, kilat putih ringkas, gegar kecil.
+- Cari momen **klik butang utama** (buka app / butang open / hasil muncul). Jadikan **pembuka** (2.5-3 s), bukan di tengah: **SFX impact lembut + whoosh**, kesan klik merah, gegar kecil pada frame. (Zoom sinematik & kilat pada video hanya jika user benarkan edit video raw.)
 - **Teks hook besar pop-in** dalam zon subtitle: Poppins ExtraBold **kuning butter `#FFE08A`**, kata penekanan **merah cerah `#FF4D4D`**, outline `#0B1020`; pil merah kecil untuk sub-hook. Huruf besar awal ayat & kata nama khas.
 - Senyapkan suara sebelum ayat hook bermula (elak potong separuh perkataan).
 
@@ -41,7 +52,7 @@ Gaya tetap user untuk semua video rakaman skrin. Gabung dengan `video-subtitle-s
 - Potong segmen satu-satu (`pipeline/cut2.py`, elak OOM), concat, loudnorm suara -16 LUFS.
 
 ## Rupa (raw/natural)
-- Grade neutral sahaja: `eq=contrast=1.05:saturation=1.06:gamma=0.98`, unsharp ringan. **Tiada over-filter, tiada gradient garang** pada video; mesti nampak "real screen".
+- Lalai: **tiada grade** (video raw kekal). Jika user minta baiki lighting: grade neutral sahaja `eq=contrast=1.05:saturation=1.06:gamma=0.98`, unsharp ringan. **Tiada over-filter, tiada gradient garang** pada video; mesti nampak "real screen".
 - "4K": video raw biasanya dipaparkan **lebih kecil** daripada resolusi asal, jadi ia kekal tajam; render akhir dari sumber penuh dengan `--video-frame-format png` (+ `--chroma-subsampling 444` untuk master). AI upscale (Higgsfield `upscale_*`) hanya jika sumber memang kabur/pecah, dan sahkan kos kredit dulu.
 - Render akhir 1920x1080 pada fps diminta (cth. `-f 120`); grafik GSAP licin pada 120 fps, footage kekal fps asal.
 
