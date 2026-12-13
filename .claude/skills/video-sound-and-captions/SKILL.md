@@ -8,6 +8,7 @@ description: Reka bunyi (SFX, muzik) dan gaya kapsyen Bahasa Melayu untuk video 
 **Kapsyen**
 - Perkataan demi perkataan, perkataan semasa diserlahkan (warna aksen), 2-4 perkataan satu baris.
 - **Gaya tetap: ikut skill `video-subtitle-style` (Poppins SemiBold, biru air cerah `#38BDF8`, perkataan Inggeris italic).** Jangan guna fon/warna lain untuk subtitle ucapan.
+- **Teks HOOK** dalam subtitle: kuning butter `#FFE08A` (frasa kunci) atau merah cerah `#FF4D4D` (penting/amaran) sahaja, di tempat sesuai; huruf besar awal ayat & selepas titik.
 - Kontras tinggi, kekal dalam safe zone (elak 220px bawah & 150px atas untuk UI TikTok).
 - Ejaan Melayu piawai santai; jangan tukar kepada ejaan Indonesia.
 

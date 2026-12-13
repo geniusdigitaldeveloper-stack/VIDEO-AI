@@ -37,6 +37,7 @@ Video templates live in `.claude/templates/video/` (storyboard, shot-list, short
 | `video-hook-library` | Formula hook 2 saat pertama |
 | `video-remotion-builder` | Bina video guna templat Remotion di `templates/video/remotion/` |
 | `video-sound-and-captions` | SFX, muzik, kapsyen BM |
+| `video-screen-tutorial-style` | Edit rakaman skrin / tutorial: zoom kursor, klik merah, callout step, hook klik, latar cerah, logo + outro iOS |
 | `video-auto-pipeline` | Pipeline gabungan tanpa default: auto-pilih Higgsfield MCP / Hyperframes / Remotion / Canva ikut keperluan |
 
 Templat tambahan: `templates/video/` (dokumen skrip/storyboard/senarai semak dan komponen Remotion).
@@ -99,4 +100,5 @@ Templat tambahan: `templates/video/` (dokumen skrip/storyboard/senarai semak dan
 | `video` | When the user wants to create, generate, or produce video content using AI tools or progra... |
 | `free-llm-apis` | Pick and configure free LLM API providers. |
 - Anthropic cloud skills: docs, docx, pdf, pptx, xlsx, google-workspace, import-memory, morning, setup-writing-style, skill-creator, session-start-hook.
-- video-subtitle-style: gaya tetap subtitle ucapan (Poppins SemiBold, biru air cerah, Inggeris italic, Arab = Traditional Arabic).
+- video-subtitle-style: gaya tetap subtitle ucapan (Poppins SemiBold, biru air cerah, Inggeris italic, Arab = Traditional Arabic, HOOK kuning butter / merah cerah, huruf besar awal ayat).
+- video-screen-tutorial-style: gaya edit rakaman skrin & tutorial (ring kursor + zoom, klik merah, callout step ikut mouse, latar cerah, logo bucu kiri atas, outro iOS). Templat: `templates/video/screen-tutorial/`.

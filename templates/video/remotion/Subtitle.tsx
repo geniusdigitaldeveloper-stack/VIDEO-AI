@@ -11,7 +11,8 @@ const italic = loadNormal("italic", {weights: ["600"]});
 const amiri = loadArabic("normal", {weights: ["400"], subsets: ["arabic"]});
 const isArabic = (t: string) => /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/.test(t);
 
-export type Word = {text: string; start: number; end: number; en?: boolean; ar?: boolean};
+// hook: "yellow" (kuning butter, frasa kunci) | "red" (merah cerah, penting/amaran). Guna di tempat sesuai sahaja.
+export type Word = {text: string; start: number; end: number; en?: boolean; ar?: boolean; hook?: "yellow" | "red"};
 
 // Sokong juga penanda *word* dalam teks untuk italic.
 const clean = (w: Word): Word =>
@@ -21,7 +22,12 @@ export const Subtitle: React.FC<{words: Word[]; perLine?: number}> = ({words, pe
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = frame / fps;
-  const ws = words.map(clean);
+  // Huruf besar awal ayat & selepas titik
+  const ws = words.map(clean).map((w, i, arr) => {
+    const prev = arr[i - 1];
+    const startOfSentence = i === 0 || /[.?!]$/.test(prev.text);
+    return startOfSentence && subtitle.capitalizeSentenceStart ? {...w, text: w.text.charAt(0).toUpperCase() + w.text.slice(1)} : w;
+  });
   const idx = Math.max(0, ws.findIndex((w) => t >= w.start && t < w.end));
   const lineStart = Math.floor(idx / perLine) * perLine;
   const line = ws.slice(lineStart, lineStart + perLine);
@@ -40,7 +46,7 @@ export const Subtitle: React.FC<{words: Word[]; perLine?: number}> = ({words, pe
               fontStyle: ar ? "normal" : w.en ? "italic" : "normal",
               direction: ar ? "rtl" : "ltr",
               fontSize: ar ? subtitle.arabic.size : subtitle.size,
-              color: subtitle.color,
+              color: w.hook === "yellow" ? subtitle.hookYellow : w.hook === "red" ? subtitle.hookRed : subtitle.color,
               WebkitTextStroke: `${subtitle.stroke}px ${subtitle.strokeColor}`,
               paintOrder: "stroke fill",
               marginRight: 16,

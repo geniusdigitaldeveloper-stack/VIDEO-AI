@@ -4,6 +4,10 @@
 - [ ] Suara user digunakan (bukan TTS) kecuali diminta
 - [ ] Satu idea setiap beat; teks tidak melebihi ~7 patah
 - [ ] Kapsyen dalam safe zone, kontras tinggi
+- [ ] Subtitle Poppins SemiBold `#38BDF8`, Inggeris italic, Arab Traditional Arabic
+- [ ] Teks HOOK hanya kuning butter `#FFE08A` / merah cerah `#FF4D4D`, di tempat sesuai (maks satu frasa sebaris)
+- [ ] Huruf besar awal ayat & selepas titik; kata nama khas berhuruf besar
+- [ ] Rakaman skrin: teks di bawah frame, tidak menindih video (skill `video-screen-tutorial-style`)
 - [ ] SFX halus, muzik di-duck bawah suara
 - [ ] CTA jelas di hujung
 - [ ] Eksport 1080x1920 30fps (9:16)

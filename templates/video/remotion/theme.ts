@@ -18,6 +18,10 @@ export const subtitle = {
   size: 64,
   bottom: 260, // safe zone bawah
   englishItalic: true,
+  // Teks HOOK dalam subtitle: kuning butter / merah cerah sahaja, di tempat sesuai
+  hookYellow: "#FFE08A",
+  hookRed: "#FF4D4D",
+  capitalizeSentenceStart: true,
   // Arab: Traditional Arabic, regular, tanpa bold/italic, warna sama
   arabic: {family: "'Traditional Arabic'", fallback: "Amiri", weight: 400, size: 72},
 };
