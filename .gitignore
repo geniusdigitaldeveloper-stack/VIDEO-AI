@@ -2,3 +2,4 @@ preview/*.mp4
 projects/*/assets/*.mp4
 projects/*/assets/*.wav
 preview/
+**/.hyperframes/
