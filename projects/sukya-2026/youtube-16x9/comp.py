@@ -1,17 +1,22 @@
-import json
+import json,sys;sys.path.insert(0,'yt')
+from gambar import KOL
 D=json.load(open('yt/scenes.json'));P=D['scenes'];r=lambda x:round(x,4);h=.25
 END=P[-1]['t']+P[-1]['dur'];TOT=END+D['outro']
 # jenis transition: L=cahaya bocor, S=sapuan cahaya, Z=zum+bloom (tukar babak)
-Z={'07','20','27','31','35','42','47','54','61'};K=[];n=0
+Z={'07','K1','20','T1','27','K2','32','35','TB','42','47','K3','56','61','K4'};K=[];n=0
 for s in P[1:]:
     if s['id'] in Z: K.append('Z')
     else: K.append('LSR'[n%3]);n+=1
 v='';js=''
 for i,s in enumerate(P):
     a=0 if i==0 else s['t']-h;b=s['t']+s['dur']+(h if i<len(P)-1 else .5)
+    if s['id'] in KOL:
+        k=s['id'];v+=f'<div class="sh clip kol" id="s{k}" data-start="{r(a)}" data-duration="{r(b-a)}" data-track-index="{6+i%2}"><img class="lt" id="{k}l" src="assets/{k}-latar.jpg" alt=""/>'
+        for q,(_,(x,y,w,hh,rt),_c) in enumerate(KOL[k]): v+=f'<div class="pf" id="{k}p{q}" style="left:{x}px;top:{y}px;width:{w}px;height:{hh}px;z-index:{9 if q==0 else q+1}"><img src="assets/{k}-{q}.jpg" alt=""/></div>'
+        v+='</div>\n';js+=f'T("{K[i-1]}","#s{P[i-1]["id"]}","#s{k}",{r(a)});KL("{k}",{json.dumps([c[1][4] for c in KOL[k]])},{r(s["t"])},{r(s["dur"])},{json.dumps([[c[1][0]+c[1][2]/2-960,c[1][1]+c[1][3]/2-540] for c in KOL[k]])},{"true" if k=="K4" else "false"});'
+        continue
     v+=f'<div class="sh" id="s{s["id"]}"><video id="v{s["id"]}" class="clip" src="assets/{s["id"]}.mp4" muted playsinline data-start="{r(a)}" data-duration="{r(b-a)}" data-track-index="{i%2}"></video></div>\n'
     if i: js+=f'T("{K[i-1]}","#s{P[i-1]["id"]}","#s{s["id"]}",{r(a)});'
-t18=next(s for s in P if s['id']=='18')
 IC=dict(
 lari='<g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M57 31 46 56"/><path d="M57 32 72 44 86 36"/><path d="M55 32 37 34 28 48"/><path d="M46 56 64 66 60 90"/><path d="M46 56 36 74 14 75"/></g><circle cx="65" cy="15" r="9" fill="currentColor"/>',
 tali='<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M24 38 14 62 24 86"/><path d="M14 62 4 84"/><path d="M24 40 40 48"/><path d="M76 38 86 62 76 86"/><path d="M86 62 96 84"/><path d="M76 40 60 48"/><path d="M34 48H66" stroke-width="5"/></g><circle cx="26" cy="24" r="8" fill="currentColor"/><circle cx="74" cy="24" r="8" fill="currentColor"/><path d="M44 48H56L50 66Z" fill="currentColor"/>',
@@ -41,7 +46,9 @@ html,body{{width:1920px;height:1080px;overflow:hidden;background:#000}}
 #bloom{{background:radial-gradient(ellipse 1300px 820px at 50% 50%,rgba(255,246,226,.95),rgba(255,184,92,.55) 45%,rgba(255,130,40,.12) 80%,transparent)}}
 #title{{position:absolute;right:84px;top:56px;z-index:6;overflow:hidden}}
 #title b{{display:block;font-size:210px;line-height:200px;white-space:nowrap;text-shadow:0 4px 24px rgba(20,6,6,.7)}}
-#logo{{position:absolute;left:44px;top:36px;width:190px;height:auto;z-index:7}}
+.lt{{position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover}}
+.pf{{position:absolute;opacity:0;box-shadow:0 14px 34px rgba(0,0,0,.45);border:8px solid #fff;overflow:hidden;background:#fff}}
+.pf img{{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}}
 #outro{{position:absolute;inset:0;z-index:8;overflow:hidden}}
 .lane{{position:absolute;left:-400px;width:2720px;height:184px}}
 #bg{{position:absolute;inset:0;background:radial-gradient(ellipse 1300px 900px at 50% 42%,#b3252a,#8a1519 60%,#5e0c10)}}
@@ -74,7 +81,6 @@ html,body{{width:1920px;height:1080px;overflow:hidden;background:#000}}
 {v}<div class="fx" id="leak"></div><div class="fx" id="streak"></div><div class="fx" id="bloom"></div>
 <audio id="muzik" src="assets/muzik.wav" data-start="0" data-duration="{r(TOT)}" data-track-index="5" data-volume="1"></audio>
 <div id="title" class="clip" data-start="0" data-duration="{r(P[0]['dur']-.1)}" data-track-index="2"><b id="t1">SUKYA 2026</b></div>
-<img id="logo" src="assets/logo-bucu.png" alt="CAMAR"/>
 <div id="outro" class="clip" data-start="{O}" data-duration="{r(TOT-O)}" data-track-index="3">
 <div id="lanes">{lanes}</div><div id="bg"></div>
 <div id="ph1"><div class="w" id="w1"><b>SUKAN</b></div><div class="w" id="w2"><b>ANAK YATIM</b></div><div class="w" id="w3"><b>2026</b></div>
@@ -99,16 +105,26 @@ function T(k,a,b,t){{const d=.5,e="sine.inOut";
   tl.fromTo(b,{{opacity:0,scale:1.22,filter:"blur(12px)"}},{{opacity:1,scale:1,filter:"blur(0px)",duration:d+.1,ease:"power2.out"}},t+.04);
   tl.fromTo("#bloom",{{opacity:0}},{{opacity:.85,duration:.26,ease:"sine.in",immediateRender:false}},t);tl.to("#bloom",{{opacity:0,duration:.42,ease:"sine.out"}},t+.26);}}
  tl.set(a,{{opacity:0}},t+d);}}
+// KOLAJ: setiap gambar muncul ikut rentak dari arah sendiri, bergerak perlahan, kemudian keluar satu-satu
+function KL(k,rot,t,d,c,akhir){{const p="#"+k+"p",n=rot.length;
+ tl.fromTo("#"+k+"l",{{scale:1.12}},{{scale:1.24,duration:d+.5,ease:"none"}},t-.25);
+ rot.forEach((g,i)=>{{const m=Math.hypot(...c[i])||1,ux=c[i][0]/m,uy=c[i][1]/m,a=t+(i?.12+i*(akhir?.18:.25):0),z=i?.5:.55;
+  tl.fromTo(p+i,{{opacity:0}},{{opacity:1,duration:.14,ease:"none"}},a);
+  tl.fromTo(p+i,{{x:ux*620,y:uy*460,scale:.35,rotation:g*9}},{{x:0,y:0,scale:1,rotation:g,duration:z,ease:"back.out(1.35)"}},a);
+  tl.fromTo(p+i+" img",{{scale:1.12}},{{scale:1,duration:akhir?1.9:d,ease:"sine.out"}},a);
+  if(akhir&&i<2)return;
+  const x=t+d-(akhir?2.05:.95)+(n-1-i)*.08;
+  tl.to(p+i,{{x:-ux*60,y:-uy*40,scale:1.05,duration:.14,ease:"sine.out"}},x-.14);
+  tl.to(p+i,{{x:ux*1500,y:uy*1050,scale:.8,rotation:-g*10,duration:.5,ease:"power2.in"}},x);
+  tl.to(p+i,{{opacity:0,duration:.12,ease:"none"}},x+.4);}});
+ if(akhir)[0,1].forEach(i=>{{tl.to(p+i,{{x:-c[i][0],y:-c[i][1]+(i?271:-271),scale:1.62,duration:.7,ease:"power3.inOut"}},t+d-1.75);tl.to(p+i+" img",{{scale:1.045,duration:1.4,ease:"none"}},t+d-1.05);}});}}
 tl.fromTo("#t1",{{yPercent:105}},{{yPercent:0,duration:.5,ease:"power4.out"}},.2);
 tl.to("#t1",{{yPercent:-105,duration:.3,ease:"power3.in"}},{r(P[0]['dur']-.45)});
-tl.fromTo("#logo",{{opacity:0}},{{opacity:1,duration:.5}},.1);
-tl.to("#logo",{{opacity:0,duration:.3}},{r(t18['t']-.3)});tl.to("#logo",{{opacity:1,duration:.3}},{r(t18['t']+t18['dur'])});
 {js}
 // OUTRO
 const o={O};
 tl.fromTo(".lane",{{x:-2900,skewX:-24}},{{x:0,skewX:-24,duration:.42,stagger:.035,ease:"power3.out"}},o);
 tl.fromTo("#bg",{{opacity:0}},{{opacity:1,duration:.3}},o+.42);
-tl.set("#logo",{{opacity:0}},o+.4);
 const g=o+.75;
 ["#w1 b","#w2 b","#w3 b"].forEach((w,i)=>tl.fromTo(w,{{yPercent:104,skewX:-12}},{{yPercent:0,skewX:0,duration:.4,ease:"power4.out"}},g-.1+i*.5));
 tl.fromTo("#disc",{{scale:0}},{{scale:1,duration:.45,ease:"back.out(1.6)"}},g-.15);
