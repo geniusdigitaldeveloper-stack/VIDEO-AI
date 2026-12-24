@@ -11,7 +11,7 @@ M1=[(0,2,62),(2,1.5,69),(3.5,.5,67),(4,2,65),(6,1,62),(7,1,65),(8,2.5,72),(10.5,
 M2=[(0,2,69),(2,1.5,74),(3.5,.5,72),(4,2,70),(6,1,65),(7,1,70),(8,2,69),(10,1,72),(11,1,77),(12,3,76),(15,1,72)]
 M3=[(0,2,74),(2,1,70),(3,1,74),(4,2,76),(6,1,72),(7,1,76),(8,3,77),(11,1,74),(12,2,72),(14,1,77),(15,1,81)]
 # (mula s, tamat s, tahap 1-5, progresi, melodi, transpose)
-SEC=[(0,4,2,L1,None,0),(4,8,4,L3,None,0),(8,16,3,L1,None,0),(16,24,3,L1,M1,0),(24,32,4,L2,M1,0),(32,40,4,L1,M1,0),(40,46,4,L2,None,0),(46,54,5,L1,M2,0),(54,62,1,L2,None,0),(62,70,5,L1,M2,0),(70,74,4,L3,None,0),(74,82,3,L1,M1,0),(82,86,3,L2,None,0),(86,94,4,L1,M1,0),(94,102,5,L1,M2,2),(102,110,5,L3,M3,2)]
+SEC=[(0,4,2,L1,None,0),(4,8,3,L3,None,0),(8,14,4,L1,None,0),(14,22,3,L1,M1,0),(22,30,3,L2,M1,0),(30,38,4,L1,M1,0),(38,46,4,L2,M1,0),(46,52,4,L1,None,0),(52,60,5,L1,M2,0),(60,66,1,L2,None,0),(66,74,5,L1,M2,0),(74,78,4,L3,None,0),(78,86,3,L1,M1,0),(86,94,4,L1,M1,0),(94,102,5,L1,M2,2),(102,110,5,L3,M3,2)]
 for a,b,l,pr,mel,tr in SEC:
     for k in range(int((b-a)/2)):
         t=a+k*2;ro,ch=C[pr[k%4]];ro+=tr;ch=[c+tr for c in ch];last=t+2>=b
@@ -88,18 +88,35 @@ def riser(t1,d,g):
     for j in range(8):
         f=300*2**(j*.62);s=slice(int(j*k/8),int((j+1)*k/8));o[s]=sosfilt(butter(2,[f,f*2.6],'band',fs=SR,output='sos'),z,axis=0)[s]
     i=int(t1*SR)-k;e=np.convolve(np.ones(400)/400,q**2.6,'same');wet[i:i+k]+=o*e[:,None]*g
-for t,g in((0,.3),(1.5,.2),(2,.2),(2.5,.22),(3,.24),(4,.4),(6.5,.5),(8,.32),(27,.32),(31,.26),(46,.42),(50.5,.32),(62,.42),(74.5,.26),(89,.32),(94,.42),(105,.34),(110,.36),(HIT,.6)):boom(t,g)
-for t,d,g in((1.1,1.1,.07),(4,.9,.1),(6.5,1.4,.1),(8,.6,.08),(27,2,.06),(46,3,.09),(50.5,1.5,.06),(62,3.5,.1),(89,2,.06),(94,3,.1),(105,2,.07),(110,.7,.08),(HIT,2.8,.13)):riser(t,d,g)
+for t,g in((0,.2),(9.1,.55),(12,.5),(13.5,.32),(32.5,.32),(36.5,.26),(51.5,.42),(55.5,.32),(66.5,.42),(79.5,.26),(89.5,.32),(94,.42),(105.5,.34),(110.5,.36),(HIT,.6)):boom(t,g)
+for t,d,g in((9.1,1.1,.11),(12,1.2,.09),(13.5,.6,.08),(32.5,2,.06),(51.5,3,.09),(55.5,1.5,.06),(66.5,3.5,.1),(89.5,2,.06),(94,3,.1),(105.5,2,.07),(110.5,.7,.08),(HIT,2.8,.13)):riser(t,d,g)
 # bunyi intro: tapak kaki pelari ikut langkah, desir setiap panel, pita & teks
 def desir(t,d,g,ke=1):
     k=int(d*SR);u=np.linspace(0,1,k);z=np.random.randn(k);o=np.zeros(k)
     for j in range(10):
         f=500*2**(3.2*np.sin(np.pi*(j+.5)/10));s=slice(int(j*k/10),int((j+1)*k/10));o[s]=sosfilt(butter(2,[f,min(f*2,20000)],'band',fs=SR,output='sos'),z)[s]
     o*=np.sin(np.pi*u)**2*g;p=np.clip(.5+ke*(u-.5)*.9,0,1);i=max(0,int(t*SR));m_=min(k,n-i);st=np.stack([o*(1-p),o*p],1)[:m_];dry[i:i+m_]+=st;wet[i:i+m_]+=st*.4
-for i_ in range(6):
-    q_=np.arange(int(.12*SR))/SR;y_=(np.sin(2*np.pi*95*q_)*np.exp(-q_*45)*.5+sosfilt(butter(2,[700,3800],'band',fs=SR,output='sos'),np.random.randn(len(q_)))*np.exp(-q_*70)*.5)*.16
-    a_=int((.12+i_*.25)*SR);dry[a_:a_+len(q_)]+=np.stack([y_*(1-.1*(i_%2)),y_*(.9+.1*(i_%2))],1)
-for t_,d_,g_,k_ in((0,1,.5,1),(1.36,.36,.6,1),(1.86,.36,.6,-1),(2.36,.36,.6,1),(2.86,.36,.6,-1),(3.5,.55,.8,1),(4.8,.35,.45,1),(4.95,.35,.45,-1),(6.35,.5,.6,1),(7.5,.8,.9,1),(109.7,.8,.8,1),(HIT+1.6,1,.3,1)): desir(t_,d_,g_,k_)
+def tap(t,y,g,pan=.5):
+    i=int(t*SR);y=np.asarray(y)*g;st=np.stack([y*(1.3-.6*pan),y*(.7+.6*pan)],1);dry[i:i+len(y)]+=st;wet[i:i+len(y)]+=st*.3
+_q=lambda d:np.arange(int(d*SR))/SR
+def nada(f0,f1,d,k):q=_q(d);return np.sin(2*np.pi*(f1*q+(f0-f1)*(1-np.exp(-q*40))/40))*np.exp(-q*k)
+def bising(lo,hi,d,k,at=0):
+    q=_q(d);z=sosfilt(butter(2,[lo,hi],'band',fs=SR,output='sos'),np.random.randn(len(q)))*np.exp(-q*k);return z*np.clip(q/at,0,1) if at else z
+def petik(f,d,k): # tali busur
+    q=_q(d);return sum(np.sin(2*np.pi*f*h*q)/h*np.exp(-q*k*h) for h in(1,2,3,4))
+sepak=nada(190,62,.28,17)+.5*bising(400,2500,.28,60)
+tap(.5,sepak,.55);tap(1,nada(150,80,.2,25)+.3*bising(300,1200,.2,50),.35)
+tap(1.5,bising(90,320,.3,5,.08),.5)                                      # bola boling bergolek
+for i,(d,f) in enumerate(((0,1150),(.018,1420),(.05,980),(.09,1650),(.14,1240),(.2,1050))):tap(1.78+d,nada(f*1.1,f,.16,38)+.4*bising(1500,6000,.16,70),.3*(1-i*.11),.6)
+tap(2.25,nada(520,330,.2,26)+.6*bising(900,5000,.2,55),.5)                # tenis
+tap(2.75,nada(1900,1750,.12,45),.16);tap(3.2,bising(500,2600,.3,9,.1),.18)
+tap(3.75,nada(980,700,.12,45)+.9*bising(2000,8000,.12,60),.4)             # badminton
+tap(4.25,nada(1750,1500,.09,60)+.3*bising(2500,7000,.09,90),.42);tap(4.5,nada(1500,1350,.07,75),.12)
+tap(5.25,petik(118,.5,8)+.5*bising(1200,5000,.5,40),.3);tap(5.27,bising(1500,6000,.35,8,.05),.14) # anak panah
+tap(5.75,nada(330,180,.22,20),.45);tap(6.5,bising(500,7000,.6,8,.02)+.5*nada(420,160,.6,14),.36)   # lantun, percikan air
+tap(7.25,nada(360,200,.22,20),.45);tap(8,nada(300,190,.15,30),.3)
+for i_ in range(5):tap(7.86+i_*.25 if i_<4 else 8.8,nada(120,80,.12,45)+.5*bising(700,3800,.12,70),.22,.5+.1*(-1)**i_)
+for t_,d_,g_,k_ in((.5,.5,.35,1),(2.25,.5,.35,1),(3.2,.55,.35,1),(5.25,.5,.4,1),(7.25,.7,.35,1),(8.6,.6,.9,1),(10,.35,.45,1),(10.1,.35,.45,-1),(11.85,.5,.6,1),(13,.8,.9,1),(110.2,.8,.8,1),(HIT+1.6,1,.3,1)): desir(t_,d_,g_,k_)
 # pukulan taiko sintetik: badan 150->82Hz + kulit
 hit=[(t_,n_,v_) for s_,t_,d_,n_,v_ in N if s_=='taiko' and n_!=38]
 q=np.arange(int(.45*SR))/SR
