@@ -2,7 +2,7 @@ import json
 D=json.load(open('yt/scenes.json'));P=D['scenes'];r=lambda f:round(f/60,4)
 end=P[-1]['start']+P[-1]['frames'];TOT=end+round(D['kad']*60)
 v=''.join(f'<video id="v{s["id"]}" class="clip shot" src="assets/{s["id"]}.mp4" muted playsinline data-start="{r(s["start"])}" data-duration="{r(s["frames"])}" data-track-index="0"></video>\n' for s in P)
-te=r(P[0]['frames']);e=r(end-20)
+te=r(P[0]['frames']);e=r(end-34)
 html=f'''<!doctype html>
 <html lang="ms"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1920, height=1080"/><title>SUKYA 2026</title>
 <script src="assets/gsap.min.js"></script>

@@ -24,5 +24,5 @@ for s,(a,r,g) in zip(S,R):
     if i<0:a=a[-i:];i=0
     M[i:i+len(a)]+=a
 M=M[:int(TOT*SR)]
-p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-af','acompressor=threshold=-14dB:ratio=2.5:attack=8:release=160,volume=2dB,alimiter=limit=0.72:level=false','hf/yt/assets/bunyi-asal.wav'],stdin=subprocess.PIPE);p.communicate(M.astype(np.float32).tobytes())
+p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-af','acompressor=threshold=-14dB:ratio=2.5:attack=8:release=160,volume=1.5dB,alimiter=limit=0.6:level=false','hf/yt/assets/bunyi-asal.wav'],stdin=subprocess.PIPE);p.communicate(M.astype(np.float32).tobytes())
 print([(s['id'],r,g) for s,(a,r,g) in zip(S,R) if g>=15])
