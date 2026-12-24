@@ -11,7 +11,7 @@ M1=[(0,2,62),(2,1.5,69),(3.5,.5,67),(4,2,65),(6,1,62),(7,1,65),(8,2.5,72),(10.5,
 M2=[(0,2,69),(2,1.5,74),(3.5,.5,72),(4,2,70),(6,1,65),(7,1,70),(8,2,69),(10,1,72),(11,1,77),(12,3,76),(15,1,72)]
 M3=[(0,2,74),(2,1,70),(3,1,74),(4,2,76),(6,1,72),(7,1,76),(8,3,77),(11,1,74),(12,2,72),(14,1,77),(15,1,81)]
 # (mula s, tamat s, tahap 1-5, progresi, melodi, transpose)
-SEC=[(0,4,2,L1,None,0),(4,12,3,L1,None,0),(12,20,3,L1,M1,0),(20,24,3,L2,None,0),(24,32,4,L1,M1,0),(32,40,4,L2,M1,0),(40,48,5,L1,M2,0),(48,56,1,L2,None,0),(56,64,5,L1,M2,0),(64,72,3,L1,M1,0),(72,80,3,L2,None,0),(80,88,4,L1,M1,0),(88,92,3,L3,None,0),(92,100,5,L1,M2,2),(100,108,5,L3,M3,2)]
+SEC=[(0,4,2,L1,None,0),(4,8,4,L3,None,0),(8,16,3,L1,None,0),(16,24,3,L1,M1,0),(24,32,4,L2,M1,0),(32,40,4,L1,M1,0),(40,46,4,L2,None,0),(46,54,5,L1,M2,0),(54,62,1,L2,None,0),(62,70,5,L1,M2,0),(70,74,4,L3,None,0),(74,82,3,L1,M1,0),(82,86,3,L2,None,0),(86,94,4,L1,M1,0),(94,102,5,L1,M2,2),(102,110,5,L3,M3,2)]
 for a,b,l,pr,mel,tr in SEC:
     for k in range(int((b-a)/2)):
         t=a+k*2;ro,ch=C[pr[k%4]];ro+=tr;ch=[c+tr for c in ch];last=t+2>=b
@@ -46,8 +46,8 @@ for a,b,l,pr,mel,tr in SEC:
                 elif l>=4: add('vln',t,d*B,n+tr+12,84)
     if l>=3: add('kit',a,2,49,70+l*9)
 # penutup: pukulan setiap rentak lalu pukulan akhir E major
-for i in range(int(round((HIT-108)/B))):
-    t=108+i*B;v=88+i*5;ro=36+[0,0,2,2,4,4][i%6]
+for i in range(int(round((HIT-110)/B))):
+    t=110+i*B;v=88+i*5;ro=36+[0,0,2,2,4,4][i%6]
     for n in(43,38):add('taiko',t,.8,n,v)
     add('timp',t,.5,ro+12,v);add('kit',t,.4,36,v)
     for c in(ro+12,ro+19,ro+24):add('trom',t,.3,c,v)
@@ -88,8 +88,18 @@ def riser(t1,d,g):
     for j in range(8):
         f=300*2**(j*.62);s=slice(int(j*k/8),int((j+1)*k/8));o[s]=sosfilt(butter(2,[f,f*2.6],'band',fs=SR,output='sos'),z,axis=0)[s]
     i=int(t1*SR)-k;e=np.convolve(np.ones(400)/400,q**2.6,'same');wet[i:i+k]+=o*e[:,None]*g
-for t,g in((0,.34),(3,.26),(25,.32),(29,.26),(40,.42),(46,.32),(56,.42),(63,.28),(86,.32),(92,.42),(103,.34),(108,.3),(HIT,.6)):boom(t,g)
-for t,d,g in((3,2,.05),(25,2,.06),(40,3,.09),(46,1.5,.06),(56,3.5,.1),(86,2,.06),(92,3,.1),(103,2,.07),(HIT,2.8,.13)):riser(t,d,g)
+for t,g in((0,.3),(1.5,.2),(2,.2),(2.5,.22),(3,.24),(4,.4),(6.5,.5),(8,.32),(27,.32),(31,.26),(46,.42),(50.5,.32),(62,.42),(74.5,.26),(89,.32),(94,.42),(105,.34),(110,.36),(HIT,.6)):boom(t,g)
+for t,d,g in((1.1,1.1,.07),(4,.9,.1),(6.5,1.4,.1),(8,.6,.08),(27,2,.06),(46,3,.09),(50.5,1.5,.06),(62,3.5,.1),(89,2,.06),(94,3,.1),(105,2,.07),(110,.7,.08),(HIT,2.8,.13)):riser(t,d,g)
+# bunyi intro: tapak kaki pelari ikut langkah, desir setiap panel, pita & teks
+def desir(t,d,g,ke=1):
+    k=int(d*SR);u=np.linspace(0,1,k);z=np.random.randn(k);o=np.zeros(k)
+    for j in range(10):
+        f=500*2**(3.2*np.sin(np.pi*(j+.5)/10));s=slice(int(j*k/10),int((j+1)*k/10));o[s]=sosfilt(butter(2,[f,min(f*2,20000)],'band',fs=SR,output='sos'),z)[s]
+    o*=np.sin(np.pi*u)**2*g;p=np.clip(.5+ke*(u-.5)*.9,0,1);i=max(0,int(t*SR));m_=min(k,n-i);st=np.stack([o*(1-p),o*p],1)[:m_];dry[i:i+m_]+=st;wet[i:i+m_]+=st*.4
+for i_ in range(6):
+    q_=np.arange(int(.12*SR))/SR;y_=(np.sin(2*np.pi*95*q_)*np.exp(-q_*45)*.5+sosfilt(butter(2,[700,3800],'band',fs=SR,output='sos'),np.random.randn(len(q_)))*np.exp(-q_*70)*.5)*.16
+    a_=int((.12+i_*.25)*SR);dry[a_:a_+len(q_)]+=np.stack([y_*(1-.1*(i_%2)),y_*(.9+.1*(i_%2))],1)
+for t_,d_,g_,k_ in((0,1,.5,1),(1.36,.36,.6,1),(1.86,.36,.6,-1),(2.36,.36,.6,1),(2.86,.36,.6,-1),(3.5,.55,.8,1),(4.8,.35,.45,1),(4.95,.35,.45,-1),(6.35,.5,.6,1),(7.5,.8,.9,1),(109.7,.8,.8,1),(HIT+1.6,1,.3,1)): desir(t_,d_,g_,k_)
 # pukulan taiko sintetik: badan 150->82Hz + kulit
 hit=[(t_,n_,v_) for s_,t_,d_,n_,v_ in N if s_=='taiko' and n_!=38]
 q=np.arange(int(.45*SR))/SR
