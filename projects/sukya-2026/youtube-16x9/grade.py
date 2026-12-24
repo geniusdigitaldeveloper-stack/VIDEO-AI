@@ -31,7 +31,7 @@ def grade(im,K):
     cr=(cr.astype(np.float32)-128)*q+128;cb=(cb.astype(np.float32)-128)*q+128
     return cv2.cvtColor(cv2.merge([Y1.astype(np.uint8),np.clip(cr,0,255).astype(np.uint8),np.clip(cb,0,255).astype(np.uint8)]),cv2.COLOR_YCrCb2BGR)
 def run(s):
-    n=s['clip'];k=f'{n:02d}';out=f'hf/yt/assets/{k}.mp4';N=s['frames']+4;d=N/FPS+.3;pre=min(.5,s['src_in']);a=s['src_in']-pre
+    n=s['clip'];k=f'{n:02d}';out=f'hf/yt/assets/{k}.mp4';N=s['frames']+36;d=N/FPS+.3;pre=min(.5,s['src_in']);a=s['src_in']-pre
     inp=['ffmpeg','-v','error','-y','-ss',f'{a:.4f}','-t',f'{d+pre+.5:.3f}','-i','raw/'+s['file'],'-an']
     dn='hqdn3d=2:1.8:4:4' if n<=18 else 'hqdn3d=1:1:2.5:2.5';z=s['z'];zw,zh=int(W*z)//2*2,int(H*z)//2*2;px,py=[int(np.clip(c*q-o/2,0,q-o))//2*2 for c,q,o in((s['cx'],zw,W),(s['cy'],zh,H))];sc=f'fps={FPS},scale={zw}:{zh}:flags=lanczos'
     trf=f'yt/{k}.trf'
