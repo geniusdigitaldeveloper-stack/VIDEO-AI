@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1920"/><title>SUKYA 2026</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(assets/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;src:url(assets/barlow-condensed-latin-800-normal.woff2) format("woff2")}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"Barlow Condensed",sans-serif;font-weight:800;color:#fff}
+.sh{position:absolute;inset:0;overflow:hidden;--p:140%;-webkit-mask-image:linear-gradient(100deg,#000 calc(var(--p) - 24%),transparent var(--p));mask-image:linear-gradient(100deg,#000 calc(var(--p) - 24%),transparent var(--p))}
+.sh video{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover}
+.fx{position:absolute;inset:0;z-index:4;mix-blend-mode:screen;opacity:0;pointer-events:none}
+#leak{width:2160px;left:-540px;background:radial-gradient(ellipse 560px 1500px at 34% 40%,rgba(255,196,96,.95),rgba(255,120,36,.5) 45%,transparent 75%),radial-gradient(ellipse 380px 1200px at 56% 70%,rgba(255,238,200,.9),rgba(255,160,64,.4) 50%,transparent 78%)}
+#streak{width:760px;right:auto;left:0;top:-220px;bottom:-220px;background:linear-gradient(90deg,transparent,rgba(255,170,70,.35) 30%,rgba(255,244,214,.95) 50%,rgba(255,170,70,.35) 70%,transparent)}
+#bloom{background:radial-gradient(ellipse 900px 1450px at 50% 50%,rgba(255,246,226,.95),rgba(255,184,92,.55) 45%,rgba(255,130,40,.12) 80%,transparent)}
+.lt{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover}
+.pf{position:absolute;opacity:0;box-shadow:0 14px 34px rgba(0,0,0,.45);border:8px solid #fff;overflow:hidden;background:#fff}
+.pf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+#intro,#outro{position:absolute;inset:0;z-index:8;overflow:hidden}
+#intro video,#outro video{position:absolute;inset:0;width:1080px;height:1920px}
+#kilat{position:absolute;inset:0;z-index:9;background:#fff;opacity:0;pointer-events:none}
+
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="115.0" data-width="1080" data-height="1920">
+<div class="sh" id="s4368"><video id="v4368" class="clip" src="assets/4368.mp4" muted playsinline data-start="9.75" data-duration="2.5" data-track-index="0"></video></div>
+<div class="sh" id="s4372"><video id="v4372" class="clip" src="assets/4372.mp4" muted playsinline data-start="11.75" data-duration="3.0" data-track-index="1"></video></div>
+<div class="sh" id="s4379"><video id="v4379" class="clip" src="assets/4379.mp4" muted playsinline data-start="14.25" data-duration="2.5" data-track-index="0"></video></div>
+<div class="sh" id="s4390"><video id="v4390" class="clip" src="assets/4390.mp4" muted playsinline data-start="16.25" data-duration="2.5" data-track-index="1"></video></div>
+<div class="sh" id="s4395"><video id="v4395" class="clip" src="assets/4395.mp4" muted playsinline data-start="18.25" data-duration="2.5" data-track-index="0"></video></div>
+<div class="sh" id="s4443"><video id="v4443" class="clip" src="assets/4443.mp4" muted playsinline data-start="20.25" data-duration="2.5" data-track-index="1"></video></div>
+<div class="sh" id="s4451"><video id="v4451" class="clip" src="assets/4451.mp4" muted playsinline data-start="22.25" data-duration="2.5" data-track-index="0"></video></div>
+<div class="sh" id="s4456"><video id="v4456" class="clip" src="assets/4456.mp4" muted playsinline data-start="24.25" data-duration="2.5" data-track-index="1"></video></div>
+<div class="sh" id="s4488"><video id="v4488" class="clip" src="assets/4488.mp4" muted playsinline data-start="26.25" data-duration="2.5" data-track-index="0"></video></div>
+<div class="sh clip kol" id="sKA" data-start="28.25" data-duration="3.0" data-track-index="7"><img class="lt" id="KAl" src="assets/KA-latar.jpg" alt=""/><div class="pf" id="KAp0" style="left:50px;top:330px;width:980px;height:1180px;z-index:9"><img src="assets/KA-0.jpg" alt=""/></div></div>
+<div class="sh" id="s4503"><video id="v4503" class="clip" src="assets/4503.mp4" muted playsinline data-start="30.75" data-duration="2.5" data-track-index="0"></video></div>
+<div class="sh" id="s4509"><video id="v4509" class="clip" src="assets/4509.mp4" muted playsinline data-start="32.75" data-duration="2.5" data-track-index="1"></video></div>
+<div class="sh" id="s4511"><video id="v4511" class="clip" src="assets/4511.mp4" muted playsinline data-start="34.75" data-duration="2.5" data-track-index="0"></video></div>
+<div class="sh" id="sV2"><video id="vV2" class="clip" src="assets/V2.mp4" muted playsinline data-start="36.75" data-duration="2.5" data-track-index="1"></video></div>
+<div class="sh" id="s4519"><video id="v4519" class="clip" src="assets/4519.mp4" muted playsinline data-start="38.75" data-duration="2.5" data-track-index="0"></video></div>
+<div class="sh" id="s4530"><video id="v4530" class="clip" src="assets/4530.mp4" muted playsinline data-start="40.75" data-duration="2.5" data-track-index="1"></video></div>
+<div class="sh" id="s4544"><video id="v4544" class="clip" src="assets/4544.mp4" muted playsinline data-start="42.75" data-duration="2.5" data-track-index="0"></video></div>
+<div class="sh" id="s4547"><video id="v4547" class="clip" src="assets/4547.mp4" muted playsinline data-start="44.75" data-duration="3.0" data-track-index="1"></video></div>
+<div class="sh" id="s4549"><video id="v4549" class="clip" src="assets/4549.mp4" muted playsinline data-start="47.25" data-duration="2.5" data-track-index="0"></video></div>
+<div class="sh" id="s4550"><video id="v4550" class="clip" src="assets/4550.mp4" muted playsinline data-start="49.25" data-duration="2.5" data-track-index="1"></video></div>
+<div class="sh" id="s4562"><video id="v4562" class="clip" src="assets/4562.mp4" muted playsinline data-start="51.25" data-duration="3.0" data-track-index="0"></video></div>
+<div class="sh" id="s4568"><video id="v4568" class="clip" src="assets/4568.mp4" muted playsinline data-start="53.75" data-duration="2.5" data-track-index="1"></video></div>
+<div class="sh" id="sV5"><video id="vV5" class="clip" src="assets/V5.mp4" muted playsinline data-start="55.75" data-duration="2.5" data-track-index="0"></video></div>
+<div class="sh clip kol" id="sKB" data-start="57.75" data-duration="4.5" data-track-index="7"><img class="lt" id="KBl" src="assets/KB-latar.jpg" alt=""/><div class="pf" id="KBp0" style="left:50px;top:66px;width:980px;height:460px;z-index:9"><img src="assets/KB-0.jpg" alt=""/></div><div class="pf" id="KBp1" style="left:50px;top:548px;width:980px;height:300px;z-index:2"><img src="assets/KB-1.jpg" alt=""/></div><div class="pf" id="KBp2" style="left:50px;top:870px;width:478px;height:350px;z-index:3"><img src="assets/KB-2.jpg" alt=""/></div><div class="pf" id="KBp3" style="left:552px;top:870px;width:478px;height:350px;z-index:4"><img src="assets/KB-3.jpg" alt=""/></div><div class="pf" id="KBp4" style="left:50px;top:1242px;width:980px;height:290px;z-index:5"><img src="assets/KB-4.jpg" alt=""/></div><div class="pf" id="KBp5" style="left:50px;top:1554px;width:980px;height:300px;z-index:6"><img src="assets/KB-5.jpg" alt=""/></div></div>
+<div class="sh" id="s4613"><video id="v4613" class="clip" src="assets/4613.mp4" muted playsinline data-start="61.75" data-duration="2.5" data-track-index="0"></video></div>
+<div class="sh" id="s4617"><video id="v4617" class="clip" src="assets/4617.mp4" muted playsinline data-start="63.75" data-duration="3.0" data-track-index="1"></video></div>
+<div class="sh" id="s4641"><video id="v4641" class="clip" src="assets/4641.mp4" muted playsinline data-start="66.25" data-duration="2.5" data-track-index="0"></video></div>
+<div class="sh" id="s4644"><video id="v4644" class="clip" src="assets/4644.mp4" muted playsinline data-start="68.25" data-duration="2.5" data-track-index="1"></video></div>
+<div class="sh" id="sV1"><video id="vV1" class="clip" src="assets/V1.mp4" muted playsinline data-start="70.25" data-duration="3.0" data-track-index="0"></video></div>
+<div class="sh" id="sV3"><video id="vV3" class="clip" src="assets/V3.mp4" muted playsinline data-start="72.75" data-duration="2.5" data-track-index="1"></video></div>
+<div class="sh" id="s4668"><video id="v4668" class="clip" src="assets/4668.mp4" muted playsinline data-start="74.75" data-duration="2.5" data-track-index="0"></video></div>
+<div class="sh" id="s4676"><video id="v4676" class="clip" src="assets/4676.mp4" muted playsinline data-start="76.75" data-duration="2.5" data-track-index="1"></video></div>
+<div class="sh" id="s4679"><video id="v4679" class="clip" src="assets/4679.mp4" muted playsinline data-start="78.75" data-duration="2.5" data-track-index="0"></video></div>
+<div class="sh" id="s4690"><video id="v4690" class="clip" src="assets/4690.mp4" muted playsinline data-start="80.75" data-duration="2.5" data-track-index="1"></video></div>
+<div class="sh" id="s4698"><video id="v4698" class="clip" src="assets/4698.mp4" muted playsinline data-start="82.75" data-duration="2.5" data-track-index="0"></video></div>
+<div class="sh clip kol" id="sKC" data-start="84.75" data-duration="4.5" data-track-index="7"><img class="lt" id="KCl" src="assets/KC-latar.jpg" alt=""/><div class="pf" id="KCp0" style="left:50px;top:70px;width:980px;height:640px;z-index:9"><img src="assets/KC-0.jpg" alt=""/></div><div class="pf" id="KCp1" style="left:50px;top:740px;width:478px;height:560px;z-index:2"><img src="assets/KC-1.jpg" alt=""/></div><div class="pf" id="KCp2" style="left:552px;top:740px;width:478px;height:560px;z-index:3"><img src="assets/KC-2.jpg" alt=""/></div><div class="pf" id="KCp3" style="left:50px;top:1330px;width:640px;height:520px;z-index:4"><img src="assets/KC-3.jpg" alt=""/></div><div class="pf" id="KCp4" style="left:714px;top:1330px;width:316px;height:520px;z-index:5"><img src="assets/KC-4.jpg" alt=""/></div></div>
+<div class="sh" id="s4808"><video id="v4808" class="clip" src="assets/4808.mp4" muted playsinline data-start="88.75" data-duration="2.5" data-track-index="0"></video></div>
+<div class="sh" id="s4842"><video id="v4842" class="clip" src="assets/4842.mp4" muted playsinline data-start="90.75" data-duration="3.0" data-track-index="1"></video></div>
+<div class="sh" id="s4855"><video id="v4855" class="clip" src="assets/4855.mp4" muted playsinline data-start="93.25" data-duration="3.0" data-track-index="0"></video></div>
+<div class="sh" id="s4862"><video id="v4862" class="clip" src="assets/4862.mp4" muted playsinline data-start="95.75" data-duration="2.0" data-track-index="1"></video></div>
+<div class="sh" id="s4883"><video id="v4883" class="clip" src="assets/4883.mp4" muted playsinline data-start="97.25" data-duration="2.5" data-track-index="0"></video></div>
+<div class="sh" id="s4893"><video id="v4893" class="clip" src="assets/4893.mp4" muted playsinline data-start="99.25" data-duration="3.0" data-track-index="1"></video></div>
+<div class="sh clip kol" id="sKD" data-start="101.75" data-duration="5.75" data-track-index="6"><img class="lt" id="KDl" src="assets/KD-latar.jpg" alt=""/><div class="pf" id="KDp0" style="left:50px;top:900px;width:980px;height:880px;z-index:9"><img src="assets/KD-0.jpg" alt=""/></div><div class="pf" id="KDp1" style="left:50px;top:130px;width:980px;height:730px;z-index:2"><img src="assets/KD-1.jpg" alt=""/></div></div>
+<div class="fx" id="leak"></div><div class="fx" id="streak"></div><div class="fx" id="bloom"></div>
+<audio id="muzik" src="assets/muzik.wav" data-start="0" data-duration="115.0" data-track-index="5" data-volume="1"></audio>
+<div id="intro"><video id="vi" class="clip" src="assets/intro.mp4" muted playsinline data-start="0" data-duration="10.0" data-track-index="2"></video></div><div id="kilat"></div><div id="outro"><video id="vo" class="clip" src="assets/outro.mp4" muted playsinline data-start="107.0" data-duration="8.0" data-track-index="3"></video></div></div>
+<script>
+window.__timelines=window.__timelines||{};
+const tl=gsap.timeline({paused:true});
+gsap.set(".sh:not(#s4368)",{opacity:0});
+function T(k,a,b,t){const d=.5,e="sine.inOut";
+ if(k=="L"){tl.fromTo(b,{opacity:0,scale:1.07},{opacity:1,scale:1,duration:d,ease:e},t);tl.fromTo(a,{scale:1},{scale:1.05,duration:d,ease:"sine.in",immediateRender:false},t);
+  tl.fromTo("#leak",{x:-900,opacity:0},{x:0,opacity:1,duration:.32,ease:"sine.out",immediateRender:false},t-.07);tl.to("#leak",{x:900,opacity:0,duration:.42,ease:"sine.in"},t+.25);}
+ if(k=="S"||k=="R"){const L=k=="S";tl.set(b,{opacity:1,"--p":"0%"},t);tl.fromTo(b,{"--p":"0%"},{"--p":"126%",duration:d,ease:"power1.inOut",immediateRender:false},t);
+  tl.fromTo(b,{scale:1.06},{scale:1,duration:d+.1,ease:"sine.out",immediateRender:false},t);
+  tl.fromTo("#streak",{x:-800,opacity:1,rotation:10},{x:1180,duration:d,ease:"power1.inOut",immediateRender:false},t);tl.set("#streak",{opacity:0},t+d);
+  if(!L){tl.fromTo("#bloom",{opacity:0},{opacity:.3,duration:.25,ease:"sine.out",immediateRender:false},t);tl.to("#bloom",{opacity:0,duration:.3,ease:"sine.in"},t+.25);}}
+ if(k=="Z"){tl.fromTo(a,{scale:1,filter:"blur(0px)"},{scale:1.28,filter:"blur(12px)",duration:d,ease:"power2.in",immediateRender:false},t);
+  tl.fromTo(b,{opacity:0,scale:1.22,filter:"blur(12px)"},{opacity:1,scale:1,filter:"blur(0px)",duration:d+.1,ease:"power2.out"},t+.04);
+  tl.fromTo("#bloom",{opacity:0},{opacity:.85,duration:.26,ease:"sine.in",immediateRender:false},t);tl.to("#bloom",{opacity:0,duration:.42,ease:"sine.out"},t+.26);}
+ tl.set(a,{opacity:0},t+d);}
+// KOLAJ: setiap gambar muncul ikut rentak dari arah sendiri, bergerak perlahan, kemudian keluar satu-satu
+function KL(k,rot,t,d,c,akhir){const p="#"+k+"p",n=rot.length;
+ tl.fromTo("#"+k+"l",{scale:1.12},{scale:1.24,duration:d+.5,ease:"none"},t-.25);
+ rot.forEach((g,i)=>{const m=Math.hypot(...c[i])||1,ux=c[i][0]/m,uy=c[i][1]/m,a=t+(i?.12+i*(akhir?.38:.25):0),z=i?.5:.55;
+  tl.fromTo(p+i,{opacity:0},{opacity:1,duration:.14,ease:"none"},a);
+  tl.fromTo(p+i,{x:ux*460,y:uy*620,scale:.35,rotation:g*9},{x:0,y:0,scale:1,rotation:g,duration:z,ease:"back.out(1.35)"},a);
+  tl.fromTo(p+i+" img",{scale:1.12},{scale:1,duration:akhir?1.9:d,ease:"sine.out"},a);
+  if(akhir&&i<1)return;
+  const x=t+d-(akhir?2.5:n==1?.35:.95)+(n-1-i)*.08;
+  tl.to(p+i,{x:-ux*60,y:-uy*40,scale:1.05,duration:.14,ease:"sine.out"},x-.14);
+  tl.to(p+i,{x:ux*1050,y:uy*1500,scale:.8,rotation:-g*10,duration:.5,ease:"power2.in"},x);
+  tl.to(p+i,{opacity:0,duration:.12,ease:"none"},x+.4);});
+ if(akhir){tl.to(p+0,{x:-c[0][0],y:-c[0][1],scale:1.07,rotation:0,duration:.75,ease:"power3.inOut"},t+d-2.35);tl.to(p+"0 img",{scale:1.07,duration:2.1,ease:"none"},t+d-1.6);}}
+T("L","#s4368","#s4372",11.75);T("S","#s4372","#s4379",14.25);T("R","#s4379","#s4390",16.25);T("L","#s4390","#s4395",18.25);T("Z","#s4395","#s4443",20.25);T("S","#s4443","#s4451",22.25);T("R","#s4451","#s4456",24.25);T("L","#s4456","#s4488",26.25);T("Z","#s4488","#sKA",28.25);KL("KA",[-1],28.5,2.5,[[0.0, -40.0]],false);T("Z","#sKA","#s4503",30.75);T("S","#s4503","#s4509",32.75);T("R","#s4509","#s4511",34.75);T("L","#s4511","#sV2",36.75);T("S","#sV2","#s4519",38.75);T("Z","#s4519","#s4530",40.75);T("R","#s4530","#s4544",42.75);T("L","#s4544","#s4547",44.75);T("S","#s4547","#s4549",47.25);T("R","#s4549","#s4550",49.25);T("L","#s4550","#s4562",51.25);T("S","#s4562","#s4568",53.75);T("Z","#s4568","#sV5",55.75);T("Z","#sV5","#sKB",57.75);KL("KB",[-0.6, 0.6, -1, 1, 0.5, -0.5],58.0,4,[[0.0, -664.0], [0.0, -262.0], [-251.0, 85.0], [251.0, 85.0], [0.0, 427.0], [0.0, 744.0]],false);T("Z","#sKB","#s4613",61.75);T("R","#s4613","#s4617",63.75);T("L","#s4617","#s4641",66.25);T("Z","#s4641","#s4644",68.25);T("S","#s4644","#sV1",70.25);T("R","#sV1","#sV3",72.75);T("L","#sV3","#s4668",74.75);T("Z","#s4668","#s4676",76.75);T("S","#s4676","#s4679",78.75);T("Z","#s4679","#s4690",80.75);T("R","#s4690","#s4698",82.75);T("Z","#s4698","#sKC",84.75);KL("KC",[-0.8, 1, -1, 0.8, -1],85.0,4,[[0.0, -570.0], [-251.0, 60.0], [251.0, 60.0], [-170.0, 630.0], [332.0, 630.0]],false);T("Z","#sKC","#s4808",88.75);T("L","#s4808","#s4842",90.75);T("S","#s4842","#s4855",93.25);T("R","#s4855","#s4862",95.75);T("L","#s4862","#s4883",97.25);T("Z","#s4883","#s4893",99.25);T("Z","#s4893","#sKD",101.75);KL("KD",[-0.8, 0.9],102.0,5,[[0.0, 380.0], [0.0, -465.0]],true);
+tl.set("#kilat",{opacity:1},9.966);tl.set("#intro",{opacity:0},10.0);tl.to("#kilat",{opacity:0,duration:.7,ease:"power2.out"},10.0);gsap.set("#outro",{opacity:0});tl.fromTo("#kilat",{opacity:0},{opacity:1,duration:.24,ease:"power2.in",immediateRender:false},106.75);tl.set("#outro",{opacity:1},107.0);tl.set("#kilat",{opacity:0},107.02);window.__timelines["main"]=tl;
+</script></body></html>
