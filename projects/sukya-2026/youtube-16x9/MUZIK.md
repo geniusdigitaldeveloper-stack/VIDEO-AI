@@ -1,6 +1,6 @@
-# Muzik preview v4
+# Muzik preview v5
 
-"Terminus" oleh Scott Buckley, lesen CC BY 4.0 (https://www.scottbuckley.com.au). Tempo dipadankan ke 120 BPM dan ditambah hentaman sendiri (`muzik4.py`).
+"Terminus" oleh Scott Buckley, lesen CC BY 4.0 (https://www.scottbuckley.com.au). Tempo dipadankan ke 120 BPM dan ditambah hentaman sendiri (`muzik5.py`).
 
 Wajib letak dalam keterangan video YouTube:
 
