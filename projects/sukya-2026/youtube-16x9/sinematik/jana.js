@@ -1,0 +1,7 @@
+// node jana.js jenis keluaran mula langkah tamat | atau senarai masa: node jana.js intro x senarai 1,2,3
+const{chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');(async()=>{const[,,jen,out,a,b,c]=process.argv;const srv=http.createServer((q,r)=>{const f=path.join(__dirname,decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':f.endsWith('.html')?'text/html':f.endsWith('.js')?'text/javascript':'application/octet-stream'});r.end(d)})}).listen(0);
+const br=await chromium.launch({args:['--use-angle=swiftshader','--use-gl=angle','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await br.newPage({viewport:{width:1920,height:1080}});p.on('pageerror',e=>console.log('RALAT',e.message));p.on('console',m=>m.type()=='error'&&console.log(m.text().slice(0,400)));
+await p.goto(`http://127.0.0.1:${srv.address().port}/proj/index.html`);console.log(JSON.stringify(await p.evaluate(()=>mula())));
+const T=a=='senarai'?b.split(',').map(Number):[];if(!T.length)for(let i=+a;i<+c;i+=+b)T.push(i/60);const t0=Date.now();
+for(const t of T){const u=await p.evaluate(([j,t])=>{bingkai(j,t);return document.getElementById('c').toDataURL('image/jpeg',.95)},[jen,t]);fs.writeFileSync(`${out}-${a=='senarai'?String(T.indexOf(t)).padStart(2,'0'):String(Math.round(t*60)).padStart(4,'0')}.jpg`,Buffer.from(u.slice(23),'base64'))}
+console.log(((Date.now()-t0)/T.length).toFixed(0)+' ms/bingkai');await br.close();srv.close()})()

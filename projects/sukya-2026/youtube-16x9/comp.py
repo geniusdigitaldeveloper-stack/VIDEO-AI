@@ -27,7 +27,6 @@ ih,ij=GR.intro(D['intro'],2);oh,oj=GR.outro(O,TOT,3)
 html=f'''<!doctype html>
 <html lang="ms"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1920, height=1080"/><title>SUKYA 2026</title>
 <script src="assets/gsap.min.js"></script>
-<script src="assets/figura.js"></script>
 <style>
 @font-face{{font-family:"Barlow Condensed";font-weight:700;src:url(assets/barlow-condensed-latin-700-normal.woff2) format("woff2")}}
 @font-face{{font-family:"Barlow Condensed";font-weight:800;src:url(assets/barlow-condensed-latin-800-normal.woff2) format("woff2")}}
